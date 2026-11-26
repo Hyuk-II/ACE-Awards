@@ -18,8 +18,8 @@ const plex = IBM_Plex_Sans_KR({
 });
 
 export const metadata: Metadata = {
-  title: "ACE",
-  description: "2026 학생회 롤링 상장",
+  title: "ACE Awards",
+  description: "2026 학생회 롤링 상장 문구 모으기",
 };
 
 export const viewport: Viewport = {

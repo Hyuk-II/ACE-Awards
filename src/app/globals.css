@@ -4,11 +4,11 @@
   --color-pine: #0f2a24; /* 솔밤: 페이지 배경 */
   --color-fir: #1c4036; /* 전나무: 어두운 면 */
   --color-fir-line: #2c5a4c; /* 전나무 위 구분선 */
-  --color-gilt: #c8a04b; /* 금박: 상장 테두리, ACE */
+  --color-gilt: #c8a04b; /* 금박: 로고, 주요 버튼 */
   --color-gilt-soft: #e2c98a;
   --color-seal: #b42a22; /* 직인: 작성 완료 */
-  --color-snow: #f6f7f3; /* 눈종이: 상장 종이 */
-  --color-ink: #2b2722; /* 먹: 상장 글자 */
+  --color-snow: #f6f7f3; /* 눈종이: 밝은 면 */
+  --color-ink: #2b2722; /* 먹: 밝은 면 위 글자 */
   --color-frost: #c9d6d0; /* 어두운 배경 위 본문 */
 
   --font-serif: var(--font-myeongjo), "Nanum Myeongjo", serif;
@@ -34,13 +34,11 @@
   }
 }
 
-/* 상장 종이: 금박 이중 테두리 */
-.certificate {
+/* 내가 쓴 문구, 작성 폼이 놓이는 밝은 면 */
+.award-card {
   background: var(--color-snow);
   color: var(--color-ink);
-  border: 1px solid var(--color-gilt);
-  outline: 3px double var(--color-gilt);
-  outline-offset: -10px;
+  border-top: 3px solid var(--color-gilt);
   box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.6);
 }
 

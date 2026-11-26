@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { CertificateForm } from "@/components/CertificateForm";
+import { AwardEntryForm } from "@/components/AwardEntryForm";
 import { SiteHeader } from "@/components/SiteHeader";
 import {
   findMember,
@@ -13,7 +13,7 @@ import {
 
 export default function WriteAwardPage({ searchParams }: PageProps<"/write">) {
   return (
-    <main className="mx-auto max-w-md px-5 pb-16">
+    <main className="mx-auto max-w-md px-5 pb-16 md:max-w-xl md:px-8">
       <SiteHeader />
       <Suspense fallback={<p className="py-10 text-frost/60">불러오는 중</p>}>
         <WriteAward searchParams={searchParams} />
@@ -31,7 +31,7 @@ async function WriteAward({ searchParams }: Pick<PageProps<"/write">, "searchPar
       <p className="mt-10 text-frost">
         작성 기간이 끝났습니다.{" "}
         <Link href="/me" className="text-gilt underline underline-offset-4">
-          내가 쓴 상장 보기
+          내가 쓴 문구 보기
         </Link>
       </p>
     );
@@ -45,10 +45,10 @@ async function WriteAward({ searchParams }: Pick<PageProps<"/write">, "searchPar
     const candidates = await listOtherMembers(me.id);
     return (
       <>
-        <p className="mb-5 mt-2 text-sm text-frost/80">
-          받을 사람을 고르고 상 이름과 이유를 쓰세요.
-        </p>
-        <CertificateForm candidates={candidates} />
+        <h1 className="mb-6 mt-4 font-serif text-2xl font-extrabold text-snow md:text-3xl">
+          더 주고 싶은 사람에게
+        </h1>
+        <AwardEntryForm candidates={candidates} />
       </>
     );
   }
@@ -59,11 +59,11 @@ async function WriteAward({ searchParams }: Pick<PageProps<"/write">, "searchPar
   ]);
   return (
     <>
-      <p className="mb-5 mt-2 text-sm text-frost/80">
-        {existing ? "전에 쓴 상장을 고칩니다." : `${target.name} 님에게 줄 상장을 씁니다.`}
-      </p>
-      <CertificateForm
-        fixedTarget={{ id: target.id, name: target.name, required }}
+      <h1 className="mb-6 mt-4 font-serif text-2xl font-extrabold text-snow md:text-3xl">
+        {existing ? "쓴 문구 고치기" : `${target.name} 님에게 줄 상`}
+      </h1>
+      <AwardEntryForm
+        fixedTarget={{ id: target.id, name: target.name, groupName: target.groupName, required }}
         initial={existing ?? undefined}
       />
     </>
