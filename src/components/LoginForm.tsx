@@ -16,7 +16,6 @@ export function LoginForm() {
           name="name"
           autoComplete="username"
           defaultValue={state?.name}
-          placeholder="명단에 있는 이름 그대로"
           className={inputClass}
           required
         />
