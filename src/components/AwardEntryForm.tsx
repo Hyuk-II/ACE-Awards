@@ -84,9 +84,6 @@ export function AwardEntryForm({ fixedTarget, candidates = [], initial }: Props)
             placeholder="예: 축제 전날 밤샘키트 포장을 혼자 다 함"
             className={`${fieldClass} mt-2 resize-y font-serif text-base leading-7`}
           />
-          <span className="mt-1 block text-xs text-ink/50">
-            받는 사람의 상장에 그대로 들어갑니다. 누가 썼는지는 보이지 않습니다.
-          </span>
         </label>
       </div>
 

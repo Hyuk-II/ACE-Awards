@@ -86,15 +86,9 @@ async function MyAwards({ searchParams }: Pick<PageProps<"/me">, "searchParams">
                 {required.length}명 중 {doneCount}명 작성
               </p>
             </div>
-            <p className="mt-1 text-sm text-frost/60">
-              {me.groupName ?? "같은 국"} 안에서 무작위로 정해졌습니다. 이 사람들이 문구를 하나도 못
-              받는 일이 없게 해 주세요.
-            </p>
 
             {required.length === 0 ? (
-              <p className="mt-4 text-sm text-frost/70">
-                아직 배정이 없습니다. 회장단이 배정하면 여기에 나옵니다.
-              </p>
+              <p className="mt-4 text-sm text-frost/70">아직 배정이 없습니다.</p>
             ) : (
               <ul className="mt-4 divide-y divide-fir-line border-y border-fir-line">
                 {required.map((t) => (
@@ -129,7 +123,6 @@ async function MyAwards({ searchParams }: Pick<PageProps<"/me">, "searchParams">
           {open && (
             <section className="mt-10 rounded-lg bg-fir px-5 py-5">
               <h2 className="text-lg font-semibold text-snow">더 주고 싶은 사람이 있나요?</h2>
-              <p className="mt-1 text-sm text-frost/70">국에 상관없이 누구에게나 쓸 수 있습니다.</p>
               <Link
                 href="/write"
                 className="mt-4 inline-block rounded-md border border-gilt px-4 py-2.5 text-sm font-semibold text-gilt hover:bg-gilt hover:text-pine"
@@ -143,9 +136,7 @@ async function MyAwards({ searchParams }: Pick<PageProps<"/me">, "searchParams">
         <section className="mt-12 lg:mt-10">
           <h2 className="text-lg font-semibold text-snow">내가 쓴 문구 {entries.length}개</h2>
           {entries.length === 0 ? (
-            <p className="mt-3 text-sm text-frost/70">
-              아직 쓴 문구가 없습니다. 꼭 써야 할 사람부터 써 보세요.
-            </p>
+            <p className="mt-3 text-sm text-frost/70">아직 쓴 문구가 없습니다.</p>
           ) : (
             <ul className="mt-4 space-y-4">
               {entries.map((e) => (
