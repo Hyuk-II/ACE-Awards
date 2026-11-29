@@ -8,7 +8,8 @@ import { readSessionMemberId } from "./session";
 export type Member = {
   id: number;
   name: string;
-  groupName: string;
+  /** null이면 운영진(명단 밖 관리자). 문구를 쓰지도 받지도 않는다. */
+  groupName: string | null;
   isAdmin: boolean;
   passwordChanged: boolean;
 };
@@ -30,7 +31,7 @@ export type MyEntry = {
   kind: "required" | "free";
 };
 
-/** 로그인한 참여자. 세션이 없으면 로그인 화면으로 보낸다. */
+/** 로그인한 사람(참여자 또는 운영진). 세션이 없으면 로그인 화면으로 보낸다. */
 export async function requireMember(): Promise<Member> {
   const id = await readSessionMemberId();
   if (id === null) redirect("/");
@@ -43,7 +44,7 @@ export async function findMember(id: number): Promise<Member | null> {
   const rows = await sql<Member[]>`
     select m.id, m.name, g.name as "groupName", m.is_admin as "isAdmin",
            m.password_changed as "passwordChanged"
-    from members m join groups g on g.id = m.group_id
+    from members m left join groups g on g.id = m.group_id
     where m.id = ${id}`;
   return rows[0] ?? null;
 }

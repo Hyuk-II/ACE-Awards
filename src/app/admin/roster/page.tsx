@@ -6,7 +6,7 @@ import { GroupAddForm } from "@/components/admin/GroupAddForm";
 import { PasswordResetForm } from "@/components/admin/PasswordResetForm";
 import { RosterImportForm } from "@/components/admin/RosterImportForm";
 import { adminInputClass, adminSecondaryButtonClass } from "@/components/admin/adminFormStyles";
-import { listGroups, listMemberProgress, requireAdmin } from "@/lib/adminQueries";
+import { listGroups, listMemberProgress, listStaff, requireAdmin } from "@/lib/adminQueries";
 
 export default function AdminRosterPage() {
   return (
@@ -22,7 +22,11 @@ export default function AdminRosterPage() {
 
 async function AdminRoster() {
   await requireAdmin();
-  const [groups, members] = await Promise.all([listGroups(), listMemberProgress()]);
+  const [groups, members, staff] = await Promise.all([
+    listGroups(),
+    listMemberProgress(),
+    listStaff(),
+  ]);
   const membersByGroup = Map.groupBy(members, (m) => m.groupId);
 
   return (
@@ -86,6 +90,20 @@ async function AdminRoster() {
         <div className="mt-6">
           <GroupAddForm />
         </div>
+
+        <section className="mt-10">
+          <h2 className="font-semibold text-snow">
+            운영진 <span className="text-sm font-normal text-frost/70">{staff.length}명</span>
+          </h2>
+          <p className="mt-1 text-sm text-frost/70">
+            명단 밖 관리자 계정(회장단)입니다. 문구를 쓰지도 받지도 않고 배정·진행 현황·CSV에
+            들어가지 않습니다. 추가는 <code className="text-frost">npm run staff:create</code>로
+            합니다.
+          </p>
+          <p className="mt-3 text-sm leading-7 text-frost/80">
+            {staff.length > 0 ? staff.map((s) => s.name).join(", ") : "아직 없습니다."}
+          </p>
+        </section>
       </section>
 
       <div>
@@ -106,7 +124,9 @@ async function AdminRoster() {
           <p className="mb-4 mt-1 text-sm text-frost/70">
             원래 비밀번호는 아무도 볼 수 없습니다. 잊어버린 사람에게 새 번호를 정해 알려 주세요.
           </p>
-          <PasswordResetForm members={members} />
+          <PasswordResetForm
+            members={[...members, ...staff.map((s) => ({ ...s, groupName: "운영진" }))]}
+          />
         </section>
       </div>
     </div>

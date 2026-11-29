@@ -12,8 +12,8 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   const password = String(formData.get("password") ?? "");
   if (!name || !password) return { error: "이름과 비밀번호를 모두 입력하세요.", name };
 
-  const [member] = await sql<{ id: number; password_hash: string }[]>`
-    select id, password_hash from members where name = ${name}`;
+  const [member] = await sql<{ id: number; password_hash: string; group_id: number | null }[]>`
+    select id, password_hash, group_id from members where name = ${name}`;
   if (!member || !(await bcrypt.compare(password, member.password_hash))) {
     return {
       error: "이름이나 비밀번호가 맞지 않습니다. 명단에 등록된 이름 그대로 입력하세요.",
@@ -23,7 +23,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
 
   await sql`update members set last_seen_at = now() where id = ${member.id}`;
   await createSession(member.id);
-  redirect("/me");
+  redirect(member.group_id === null ? "/admin" : "/me"); // 운영진은 관리자 화면으로
 }
 
 export type PasswordChangeState = { error?: string } | undefined;

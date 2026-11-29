@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { deleteEntry } from "@/app/actions/entryActions";
 import { SealMark } from "@/components/SealMark";
 import { SiteHeader } from "@/components/SiteHeader";
+import { StaffPreviewNotice } from "@/components/StaffPreviewNotice";
 import {
   isWritingOpen,
   listMyEntries,
@@ -23,6 +24,7 @@ export default function MyAwardsPage({ searchParams }: PageProps<"/me">) {
 
 async function MyAwards({ searchParams }: Pick<PageProps<"/me">, "searchParams">) {
   const me = await requireMember();
+  const isStaff = me.groupName === null; // 운영진이 참여자 화면을 미리 보는 중
   const [required, entries, open, params] = await Promise.all([
     listRequiredTargets(me.id),
     listMyEntries(me.id),
@@ -40,7 +42,9 @@ async function MyAwards({ searchParams }: Pick<PageProps<"/me">, "searchParams">
         누구에게 어떤 상을 줄까요
       </h1>
 
-      {(me.isAdmin || !me.passwordChanged || params.password === "changed") && (
+      {isStaff && <StaffPreviewNotice />}
+
+      {!isStaff && (me.isAdmin || !me.passwordChanged || params.password === "changed") && (
         <div className="mt-5 flex max-w-2xl flex-col gap-3">
           {params.password === "changed" && (
             <p className="text-sm text-gilt-soft">비밀번호를 바꿨습니다.</p>
@@ -83,8 +87,8 @@ async function MyAwards({ searchParams }: Pick<PageProps<"/me">, "searchParams">
               </p>
             </div>
             <p className="mt-1 text-sm text-frost/60">
-              {me.groupName} 안에서 무작위로 정해졌습니다. 이 사람들이 문구를 하나도 못 받는 일이
-              없게 해 주세요.
+              {me.groupName ?? "같은 국"} 안에서 무작위로 정해졌습니다. 이 사람들이 문구를 하나도 못
+              받는 일이 없게 해 주세요.
             </p>
 
             {required.length === 0 ? (

@@ -3,7 +3,7 @@
 # ACE Awards: 학생회 롤링 상장 수집 시스템
 
 - 목적: 학생회 구성원 46명 전원이 개인별 상장을 받도록, 상 이름과 근거를 익명으로 모은다. 국 안에서 필수 작성자를 랜덤 배정해 문구를 하나도 못 받는 사람이 없게 한다.
-- 사용자: 참여자 46명(5개 국 + 회장단 그룹, 폰·태블릿·노트북 어디서든 접속), 관리자 1~2명(회장단)
+- 사용자: 참여자 46명(5개 국, 폰·태블릿·노트북 어디서든 접속), 관리자는 회장단(회장·부회장). 회장단은 46명에 들어가지 않는 운영진 계정(`members.group_id`가 null)으로, 문구를 쓰지도 받지도 않고 로그인하면 관리자 화면으로 간다. 관리자 탭의 "사용자 화면"으로 참여자 화면을 미리 볼 수 있다(저장은 거부).
 - 기획 원문: `상장수집시스템_프로젝트개요.md`
 
 ## 범위
@@ -48,7 +48,8 @@ npm run build              # 프로덕션 빌드 (타입 검사 포함)
 npm run db:reset           # 테이블을 모두 지우고 db/schema.sql로 다시 만듦 (실제 데이터도 사라짐)
 npm run db:seed-sample     # 샘플 명단 46명, 비밀번호 1234, 작성 열림
 npm run assign             # 모든 그룹에 랜덤 배정 (새 회차, 재배정 경고 없음)
-npm run admin:create -- <이름> <그룹> <비밀번호>   # 관리자 만들기
+npm run staff:create -- <이름> <비밀번호>          # 운영진 관리자(회장단) 만들기
+npm run admin:create -- <이름> <그룹> <비밀번호>   # 국에 속한 참여자 겸 관리자 만들기
 ```
 
 - `db:reset`, `db:seed-sample`, `assign`은 배포 DB를 바꾼다. 실행 전에 사용자에게 확인한다.
@@ -56,7 +57,7 @@ npm run admin:create -- <이름> <그룹> <비밀번호>   # 관리자 만들기
 - 로컬 Postgres로 따로 시험하려면 `.env.local`의 `DATABASE_URL`을 `postgres://<user>@localhost:5432/ace_dev`로 바꾼다.
 - 배포: Vercel(함수 리전 `icn1`), 환경변수 `DATABASE_URL`, `SESSION_SECRET`, `CRON_SECRET`. Cron이 하루 한 번 `/api/keep-alive`를 불러 Supabase 일시 중지를 막는다 (`vercel.json`).
 
-샘플 명단의 관리자는 회장단 `이회장`, `김부회장` (비밀번호 1234).
+샘플 명단의 관리자는 운영진 `이회장`, `김부회장` (비밀번호 1234).
 
 환경변수는 `.env.example`을 복사해 `.env.local`로 만든다.
 

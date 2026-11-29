@@ -71,7 +71,7 @@ export function RosterImportForm({ groups }: Props) {
           defaultChecked={values?.isAdmin === "on"}
           className="size-5 accent-gilt"
         />
-        관리자 권한 주기 (회장단)
+        관리자 권한 주기
       </label>
       <button type="submit" disabled={pending} className={adminPrimaryButtonClass}>
         {pending ? "등록하는 중" : "등록"}

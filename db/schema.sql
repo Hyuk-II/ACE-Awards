@@ -2,7 +2,7 @@
 
 create table if not exists groups (
   id          serial primary key,
-  name        text not null unique,          -- 국 이름 (회장단 포함)
+  name        text not null unique,          -- 국 이름. 회장단(운영진)은 국이 없다
   k           int  not null default 2 check (k between 1 and 3),
   sort_order  int  not null default 0
 );
@@ -10,7 +10,7 @@ create table if not exists groups (
 create table if not exists members (
   id                serial primary key,
   name              text not null unique,    -- 로그인 ID. 동명이인은 구분자를 붙여 등록 (RISKS.md)
-  group_id          int  not null references groups(id),
+  group_id          int  references groups(id),   -- null이면 운영진: 명단 밖 관리자, 문구를 쓰지도 받지도 않음
   password_hash     text not null,
   password_changed  boolean not null default false,
   last_seen_at      timestamptz,

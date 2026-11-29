@@ -3,7 +3,12 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { sql } from "@/lib/db";
-import { isRequiredTarget, isWritingOpen, requireMember } from "@/lib/participantQueries";
+import {
+  findMember,
+  isRequiredTarget,
+  isWritingOpen,
+  requireMember,
+} from "@/lib/participantQueries";
 
 export type EntryFormState = { error?: string } | undefined;
 
@@ -15,6 +20,9 @@ export async function saveEntry(
   formData: FormData,
 ): Promise<EntryFormState> {
   const me = await requireMember();
+  if (me.groupName === null) {
+    return { error: "운영진 계정은 미리보기만 됩니다. 저장되지 않았습니다." };
+  }
   if (!(await isWritingOpen())) return { error: "작성 기간이 끝났습니다. 저장되지 않았습니다." };
 
   const targetId = Number(formData.get("targetId"));
@@ -23,6 +31,7 @@ export async function saveEntry(
 
   if (!Number.isInteger(targetId) || targetId <= 0) return { error: "상을 받을 사람을 고르세요." };
   if (targetId === me.id) return { error: "자기 자신에게는 쓸 수 없습니다." };
+  if (!(await findMember(targetId))?.groupName) return { error: "명단에 없는 사람입니다." };
   if (!awardTitle) return { error: "상 이름을 쓰세요." };
   if (!reason) return { error: "상을 주는 이유를 쓰세요." };
   if (awardTitle.length > TITLE_MAX)

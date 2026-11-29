@@ -67,6 +67,13 @@ export async function listMemberProgress(): Promise<MemberProgress[]> {
     order by g.sort_order, g.id, m.name`;
 }
 
+export type StaffMember = { id: number; name: string };
+
+/** 운영진: 국이 없는 관리자 계정 (명단 밖) */
+export async function listStaff(): Promise<StaffMember[]> {
+  return sql<StaffMember[]>`select id, name from members where group_id is null order by name`;
+}
+
 /** 작성된 문구가 하나라도 있는지. 재배정 경고에 쓴다. */
 export async function countEntries(): Promise<number> {
   const [{ count }] = await sql<{ count: number }[]>`select count(*)::int as count from entries`;

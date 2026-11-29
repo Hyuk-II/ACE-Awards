@@ -3,7 +3,7 @@ import Link from "next/link";
 const LINKS = [
   { href: "/admin", label: "진행 현황" },
   { href: "/admin/roster", label: "명단·그룹" },
-  { href: "/me", label: "내 상장" },
+  { href: "/me", label: "사용자 화면" },
 ] as const;
 
 /** 관리자 화면 상단 탭. current는 지금 화면의 주소 */

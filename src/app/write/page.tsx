@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AwardEntryForm } from "@/components/AwardEntryForm";
 import { SiteHeader } from "@/components/SiteHeader";
+import { StaffPreviewNotice } from "@/components/StaffPreviewNotice";
 import {
   findMember,
   findMyEntryFor,
@@ -25,6 +26,7 @@ export default function WriteAwardPage({ searchParams }: PageProps<"/write">) {
 async function WriteAward({ searchParams }: Pick<PageProps<"/write">, "searchParams">) {
   const me = await requireMember();
   const params = await searchParams;
+  const preview = me.groupName === null && <StaffPreviewNotice />; // 운영진의 미리보기
 
   if (!(await isWritingOpen())) {
     return (
@@ -41,10 +43,12 @@ async function WriteAward({ searchParams }: Pick<PageProps<"/write">, "searchPar
   const target =
     Number.isInteger(targetId) && targetId !== me.id ? await findMember(targetId) : null;
 
-  if (!target) {
+  // 운영진(국 없음)은 받는 사람이 아니므로 목록에서 고르게 한다
+  if (!target || target.groupName === null) {
     const candidates = await listOtherMembers(me.id);
     return (
       <>
+        {preview}
         <h1 className="mb-6 mt-4 font-serif text-2xl font-extrabold text-snow md:text-3xl">
           더 주고 싶은 사람에게
         </h1>
@@ -59,6 +63,7 @@ async function WriteAward({ searchParams }: Pick<PageProps<"/write">, "searchPar
   ]);
   return (
     <>
+      {preview}
       <h1 className="mb-6 mt-4 font-serif text-2xl font-extrabold text-snow md:text-3xl">
         {existing ? "쓴 문구 고치기" : `${target.name} 님에게 줄 상`}
       </h1>
