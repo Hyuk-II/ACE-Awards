@@ -31,7 +31,7 @@
 ## 스택
 
 - Next.js 16 (App Router, `cacheComponents` 켜짐) + TypeScript + Tailwind CSS 4
-- DB: PostgreSQL. 로컬은 Homebrew Postgres(`ace_dev`), 배포는 Supabase. `postgres` 라이브러리로 `DATABASE_URL`에 직접 접속 (supabase-js 안 씀)
+- DB: Supabase Postgres (서울) 하나를 개발과 배포가 같이 쓴다 (DECISIONS.md 2026-11-29). `postgres` 라이브러리로 Transaction pooler에 직접 접속 (supabase-js 안 씀). `max_pipeline: 1` 필수 (NOTES.md)
 - 로그인: bcrypt 해시 + jose로 서명한 세션 쿠키 (직접 구현)
 - 배포: Vercel + Supabase (진행 중, DECISIONS.md "배포 구성")
 
@@ -44,20 +44,16 @@ npm run lint               # ESLint (src, scripts)
 npm run format             # Prettier
 npm run build              # 프로덕션 빌드 (타입 검사 포함)
 
-# 로컬 DB (.env.local의 DATABASE_URL 사용)
-createdb ace_dev           # 처음 한 번
-npm run db:reset           # 테이블을 지우고 db/schema.sql로 다시 만듦
+# DB 명령 (.env.local의 DATABASE_URL = 공유 Supabase DB). 배포 중인 실제 데이터에 바로 적용된다
+npm run db:reset           # 테이블을 모두 지우고 db/schema.sql로 다시 만듦 (실제 데이터도 사라짐)
 npm run db:seed-sample     # 샘플 명단 46명, 비밀번호 1234, 작성 열림
 npm run assign             # 모든 그룹에 랜덤 배정 (새 회차, 재배정 경고 없음)
-npm run admin:create -- <이름> <그룹> <비밀번호>   # 첫 관리자 만들기 (실제 운영 시작 때)
-
-# Supabase (.env.supabase.local의 DATABASE_URL 사용). reset은 배포 DB를 전부 지운다
-npm run supabase:db:reset
-npm run supabase:seed-sample
-npm run supabase:admin:create -- <이름> <그룹> <비밀번호>
+npm run admin:create -- <이름> <그룹> <비밀번호>   # 관리자 만들기
 ```
 
-- `.env.local`은 항상 로컬 DB를 가리킨다. Supabase 주소는 `.env.supabase.local`에만 둔다.
+- `db:reset`, `db:seed-sample`, `assign`은 배포 DB를 바꾼다. 실행 전에 사용자에게 확인한다.
+- 새 컴퓨터에서는 `.env.local`을 직접 만든다 (git에 없음). `DATABASE_URL`은 Supabase Connect > Direct > Transaction pooler 문자열 + `?sslmode=require`.
+- 로컬 Postgres로 따로 시험하려면 `.env.local`의 `DATABASE_URL`을 `postgres://<user>@localhost:5432/ace_dev`로 바꾼다.
 - 배포: Vercel(함수 리전 `icn1`), 환경변수 `DATABASE_URL`, `SESSION_SECRET`, `CRON_SECRET`. Cron이 하루 한 번 `/api/keep-alive`를 불러 Supabase 일시 중지를 막는다 (`vercel.json`).
 
 샘플 명단의 관리자는 회장단 `이회장`, `김부회장` (비밀번호 1234).

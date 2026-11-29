@@ -12,10 +12,7 @@
     "db:reset": "tsx --env-file=.env.local scripts/resetDatabase.ts",
     "db:seed-sample": "tsx --env-file=.env.local scripts/seedSampleRoster.ts",
     "assign": "tsx --env-file=.env.local scripts/runAssignment.ts",
-    "admin:create": "tsx --env-file=.env.local scripts/createAdmin.ts",
-    "supabase:db:reset": "tsx --env-file=.env.supabase.local scripts/resetDatabase.ts",
-    "supabase:seed-sample": "tsx --env-file=.env.supabase.local scripts/seedSampleRoster.ts",
-    "supabase:admin:create": "tsx --env-file=.env.supabase.local scripts/createAdmin.ts"
+    "admin:create": "tsx --env-file=.env.local scripts/createAdmin.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

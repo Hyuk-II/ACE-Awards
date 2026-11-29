@@ -1,5 +1,5 @@
 // 테이블을 모두 지우고 db/schema.sql로 다시 만든다. 데이터가 전부 사라진다.
-// 로컬: npm run db:reset / Supabase: npm run supabase:db:reset (.env.supabase.local)
+// npm run db:reset: .env.local의 DATABASE_URL(공유 Supabase DB)을 지운다
 import { readFileSync } from "node:fs";
 import { sql } from "../src/lib/db";
 

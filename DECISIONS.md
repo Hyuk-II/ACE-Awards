@@ -1,5 +1,16 @@
 # DECISIONS
 
+## 2026-11-29 개발 서버도 Supabase DB를 쓴다
+- 상태: 결정
+- 배경: 여러 컴퓨터(MacBook, Mac mini)에서 개발할 때 계정과 데이터가 컴퓨터마다 달랐다. Supabase에 만든 관리자 계정으로 로컬 개발 서버에 로그인할 수 없었다.
+- 선택지:
+  - 컴퓨터마다 로컬 Postgres: 개발 중 실수가 배포 데이터에 닿지 않는다. 컴퓨터마다 데이터가 다르고, Postgres를 따로 설치해야 한다.
+  - 개발용 Supabase 프로젝트를 하나 더: 데이터를 공유하면서 배포 데이터와도 분리된다. 무료 활성 프로젝트 2개 한도를 다 쓴다.
+  - 배포와 같은 Supabase DB 공유: 어디서든 같은 데이터를 본다. 개발 중 쓰거나 지운 것이 실제 참여자 데이터에 바로 반영된다. `npm run db:reset`이 배포 DB를 지운다.
+- 결정: 배포와 같은 Supabase DB 공유. `.env.local`의 `DATABASE_URL`을 Supabase 주소로 바꾼다. 같은 주소를 가리키는 `supabase:*` 명령은 없앤다.
+- 이유: 사용자 결정 ("어디서 개발해도 DB 공유되게")
+- 남은 일: 실제 명단을 넣은 뒤에는 개발 중 테스트 데이터를 넣지 않는다. 다른 컴퓨터에서는 `.env.local`을 직접 만들어야 한다 (git에 없음).
+
 ## 2026-11-29 배포 구성 (Supabase + Vercel)
 - 상태: 결정
 - 배경: 참여자가 접속할 주소가 필요하다. 스택은 Vercel + Supabase Postgres로 정해져 있다 ("기술 스택" 항목). 확인한 사실은 NOTES.md 2026-11-29 "배포 전 확인한 Supabase·Vercel 사실"에 있다.
@@ -18,7 +29,7 @@
 - 이유: 사용자 결정 (2026-11-29, "추천안대로 다 진행해, Cron도 넣어")
 - 남은 일:
   1. 사용자: Supabase 프로젝트 생성(서울), Data API 끄기, Transaction pooler 문자열을 `.env.supabase.local`에 저장
-  2. Claude: Supabase에 스키마·RLS 적용(`npm run supabase:db:reset`) / 샘플 데이터
+  2. Claude: Supabase에 스키마·RLS 적용 / 샘플 데이터 (완료)
   3. 사용자: Vercel에서 GitHub 저장소 가져오기, 환경변수 3개(`DATABASE_URL`, `SESSION_SECRET`, `CRON_SECRET`), 배포
   4. Claude: 배포 주소에서 로그인~작성~관리자 흐름 확인
   5. 실제 명단으로 전환

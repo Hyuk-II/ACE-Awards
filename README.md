@@ -4,21 +4,19 @@
 
 ## 로컬에서 실행하기
 
-필요한 것: Node 20 이상, PostgreSQL
+필요한 것: Node 20 이상
 
 ```bash
 npm install
-cp .env.example .env.local     # DATABASE_URL, SESSION_SECRET 채우기
-createdb ace_dev
-npm run db:reset
-npm run db:seed-sample         # 샘플 명단 46명, 비밀번호 1234
-npm run assign                 # 랜덤 배정
+cp .env.example .env.local     # DATABASE_URL(Supabase), SESSION_SECRET 채우기
 npm run dev
 ```
 
-http://localhost:3000 에서 샘플 명단의 이름(예: 김하늘)과 비밀번호 1234로 로그인합니다. 관리자 화면은 `이회장`으로 로그인하면 들어갈 수 있습니다.
+개발 서버도 배포와 같은 Supabase DB를 씁니다. 어느 컴퓨터에서 개발해도 같은 계정과 데이터를 보지만, 개발 중에 쓰거나 지운 것이 실제 데이터에 바로 반영됩니다.
 
 ## 실제 명단으로 시작하기
+
+아래 명령은 공유 DB의 데이터를 모두 지웁니다.
 
 ```bash
 npm run db:reset
