@@ -27,6 +27,13 @@ export async function runAssignmentForAllGroups(): Promise<{ round: number; pair
       await tx`insert into assignments ${tx(rows, "round", "writer_id", "target_id")}`;
     }
     await tx`update settings set current_round = ${round} where id = 1`;
+
+    // 이미 쓴 문구의 필수/자유 구분을 새 배정 기준으로 다시 맞춘다
+    await tx`
+      update entries e set kind = case when exists (
+        select 1 from assignments a
+        where a.round = ${round} and a.writer_id = e.writer_id and a.target_id = e.target_id
+      ) then 'required' else 'free' end`;
     return { round, pairs: all.length };
   });
 }

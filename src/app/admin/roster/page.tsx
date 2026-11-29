@@ -1,0 +1,114 @@
+import { Suspense } from "react";
+import { setGroupK } from "@/app/actions/adminActions";
+import { SiteHeader } from "@/components/SiteHeader";
+import { AdminNav } from "@/components/admin/AdminNav";
+import { GroupAddForm } from "@/components/admin/GroupAddForm";
+import { PasswordResetForm } from "@/components/admin/PasswordResetForm";
+import { RosterImportForm } from "@/components/admin/RosterImportForm";
+import { adminInputClass, adminSecondaryButtonClass } from "@/components/admin/adminFormStyles";
+import { listGroups, listMemberProgress, requireAdmin } from "@/lib/adminQueries";
+
+export default function AdminRosterPage() {
+  return (
+    <main className="mx-auto max-w-md px-5 pb-16 md:max-w-2xl md:px-8 lg:max-w-6xl">
+      <SiteHeader />
+      <AdminNav current="/admin/roster" />
+      <Suspense fallback={<p className="py-10 text-frost/60">불러오는 중</p>}>
+        <AdminRoster />
+      </Suspense>
+    </main>
+  );
+}
+
+async function AdminRoster() {
+  await requireAdmin();
+  const [groups, members] = await Promise.all([listGroups(), listMemberProgress()]);
+  const membersByGroup = Map.groupBy(members, (m) => m.groupId);
+
+  return (
+    <div className="lg:grid lg:grid-cols-2 lg:gap-14">
+      <section className="mt-8">
+        <h1 className="font-serif text-2xl font-extrabold text-snow md:text-3xl">
+          그룹과 명단{" "}
+          <span className="font-sans text-base font-normal text-frost/70">{members.length}명</span>
+        </h1>
+        <p className="mt-2 text-sm text-frost/70">
+          k는 한 사람이 꼭 써야 할 인원 수입니다. 그룹 인원이 k명 이하이면 배정할 때 (인원 − 1)로
+          줄어듭니다. k를 바꾼 뒤에는 진행 현황에서 다시 배정해야 반영됩니다.
+        </p>
+
+        <ul className="mt-6 space-y-4">
+          {groups.map((g) => {
+            const list = membersByGroup.get(g.id) ?? [];
+            return (
+              <li key={g.id} className="rounded-lg bg-fir px-4 py-4">
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                  <h2 className="font-semibold text-snow">
+                    {g.name}{" "}
+                    <span className="text-sm font-normal text-frost/70">{g.memberCount}명</span>
+                  </h2>
+                  <form action={setGroupK} className="flex items-center gap-2">
+                    <input type="hidden" name="groupId" value={g.id} />
+                    <label className="flex items-center gap-2 text-sm text-frost">
+                      k
+                      <select
+                        name="k"
+                        defaultValue={g.k}
+                        className={`${adminInputClass} w-auto py-2`}
+                      >
+                        <option value={2}>2명</option>
+                        <option value={3}>3명</option>
+                      </select>
+                    </label>
+                    <button type="submit" className={`${adminSecondaryButtonClass} py-2`}>
+                      저장
+                    </button>
+                  </form>
+                </div>
+                {list.length > 0 ? (
+                  <p className="mt-3 text-sm leading-7 text-frost/80">
+                    {list.map((m, i) => (
+                      <span key={m.id}>
+                        {i > 0 && ", "}
+                        {m.name}
+                        {m.isAdmin && <span className="text-gilt">(관리자)</span>}
+                      </span>
+                    ))}
+                  </p>
+                ) : (
+                  <p className="mt-3 text-sm text-frost/60">아직 아무도 없습니다.</p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+
+        <div className="mt-6">
+          <GroupAddForm />
+        </div>
+      </section>
+
+      <div>
+        <section className="mt-12 lg:mt-8">
+          <h2 className="text-lg font-semibold text-snow">명단 일괄 등록</h2>
+          <p className="mb-4 mt-1 text-sm text-frost/70">
+            이미 있는 이름은 건너뜁니다. 로그인할 때 여기 쓴 이름 그대로 입력해야 합니다.
+          </p>
+          {groups.length === 0 ? (
+            <p className="text-sm text-frost/60">먼저 그룹을 추가하세요.</p>
+          ) : (
+            <RosterImportForm groups={groups} />
+          )}
+        </section>
+
+        <section className="mt-12">
+          <h2 className="text-lg font-semibold text-snow">비밀번호 초기화</h2>
+          <p className="mb-4 mt-1 text-sm text-frost/70">
+            원래 비밀번호는 아무도 볼 수 없습니다. 잊어버린 사람에게 새 번호를 정해 알려 주세요.
+          </p>
+          <PasswordResetForm members={members} />
+        </section>
+      </div>
+    </div>
+  );
+}

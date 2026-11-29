@@ -5,7 +5,13 @@ import { redirect } from "next/navigation";
 import { sql } from "./db";
 import { readSessionMemberId } from "./session";
 
-export type Member = { id: number; name: string; groupName: string; isAdmin: boolean };
+export type Member = {
+  id: number;
+  name: string;
+  groupName: string;
+  isAdmin: boolean;
+  passwordChanged: boolean;
+};
 
 export type RequiredTarget = {
   targetId: number;
@@ -35,7 +41,8 @@ export async function requireMember(): Promise<Member> {
 
 export async function findMember(id: number): Promise<Member | null> {
   const rows = await sql<Member[]>`
-    select m.id, m.name, g.name as "groupName", m.is_admin as "isAdmin"
+    select m.id, m.name, g.name as "groupName", m.is_admin as "isAdmin",
+           m.password_changed as "passwordChanged"
     from members m join groups g on g.id = m.group_id
     where m.id = ${id}`;
   return rows[0] ?? null;

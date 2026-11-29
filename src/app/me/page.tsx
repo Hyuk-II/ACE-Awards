@@ -40,6 +40,33 @@ async function MyAwards({ searchParams }: Pick<PageProps<"/me">, "searchParams">
         누구에게 어떤 상을 줄까요
       </h1>
 
+      {(me.isAdmin || !me.passwordChanged || params.password === "changed") && (
+        <div className="mt-5 flex max-w-2xl flex-col gap-3">
+          {params.password === "changed" && (
+            <p className="text-sm text-gilt-soft">비밀번호를 바꿨습니다.</p>
+          )}
+          {!me.passwordChanged && (
+            <p className="text-sm text-frost/80">
+              아직 처음 받은 비밀번호를 쓰고 있습니다.{" "}
+              <Link
+                href="/password"
+                className="inline-block py-2.5 font-semibold text-gilt underline underline-offset-4"
+              >
+                비밀번호 바꾸기
+              </Link>
+            </p>
+          )}
+          {me.isAdmin && (
+            <Link
+              href="/admin"
+              className="self-start rounded-md border border-gilt px-4 py-2.5 text-sm font-semibold text-gilt hover:bg-gilt hover:text-pine"
+            >
+              관리자 화면
+            </Link>
+          )}
+        </div>
+      )}
+
       {!open && (
         <p className="mt-5 max-w-2xl rounded-md border border-gilt/50 px-4 py-3 text-sm text-gilt-soft">
           작성 기간이 끝났습니다. 쓴 문구는 그대로 전달되고, 더는 고칠 수 없습니다.

@@ -1,0 +1,29 @@
+import Link from "next/link";
+
+const LINKS = [
+  { href: "/admin", label: "진행 현황" },
+  { href: "/admin/roster", label: "명단·그룹" },
+  { href: "/me", label: "내 상장" },
+] as const;
+
+/** 관리자 화면 상단 탭. current는 지금 화면의 주소 */
+export function AdminNav({ current }: { current: "/admin" | "/admin/roster" }) {
+  return (
+    <nav className="-mx-1 flex flex-wrap gap-1 border-b border-fir-line pb-2">
+      {LINKS.map((l) => (
+        <Link
+          key={l.href}
+          href={l.href}
+          aria-current={l.href === current ? "page" : undefined}
+          className={
+            l.href === current
+              ? "rounded-md bg-fir px-3 py-2.5 text-sm font-semibold text-snow"
+              : "rounded-md px-3 py-2.5 text-sm text-frost/70 hover:text-snow"
+          }
+        >
+          {l.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
