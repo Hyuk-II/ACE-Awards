@@ -1,5 +1,13 @@
 # NOTES
 
+## 2026-11-29 Supabase 프로젝트 접속과 스키마 적용
+- 관찰:
+  - 리전 ap-northeast-2(서울), Transaction pooler 포트 6543으로 접속됨. 접속 역할 `postgres`(`rolbypassrls = true`), PostgreSQL 17.12.
+  - `pg_stat_ssl.ssl`은 false로 나온다. 이 값은 pooler와 DB 사이 연결이고, 클라이언트와 pooler 사이는 `sslmode=require`라 TLS가 아니면 접속이 거부된다.
+  - Supabase는 새 public 테이블에 anon·authenticated 권한을 DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE 전부 준다. TRUNCATE는 RLS 대상이 아니라서 `schema.sql`에서 회수하도록 했다. 회수 후 두 역할의 테이블 권한은 0건.
+  - `.env.supabase.local`을 처음 받았을 때 `DATABASE_URL=` 없이 연결 문자열만 있었고 `?sslmode=require`도 없었다. 앞뒤를 붙여 고쳤다.
+- 확인 방법: scratchpad의 접속 확인 스크립트(`current_user`, `pg_stat_ssl`, `pg_tables.rowsecurity`, `information_schema.role_table_grants`). 저장소에 넣지 않았다.
+
 ## 2026-11-29 배포 전 확인한 Supabase·Vercel 사실
 - 관찰:
   - DB 환경변수 없이도 `npm run build`가 성공한다 (DB 조회는 모두 요청 때 실행). Vercel 빌드에 DB가 필요 없다.

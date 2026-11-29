@@ -14,6 +14,7 @@
   - `vercel.json`: `regions: ["icn1"]`, Cron `0 18 * * *`(UTC, 한국 시각 03시)
   - `db.ts`: `NODE_ENV=production`이면 `max: 1`
   - `db/schema.sql`: 5개 테이블 RLS 켜기 (정책 없음). 로컬에서도 같은 스키마를 쓴다. 앱은 테이블 소유자로 접속해 영향 없음 (관리자 흐름 36개 항목 재확인)
+  - 추가 (2026-11-29): Supabase가 자동으로 준 anon·authenticated 권한 회수. TRUNCATE는 RLS로 막히지 않기 때문 (NOTES.md)
 - 이유: 사용자 결정 (2026-11-29, "추천안대로 다 진행해, Cron도 넣어")
 - 남은 일:
   1. 사용자: Supabase 프로젝트 생성(서울), Data API 끄기, Transaction pooler 문자열을 `.env.supabase.local`에 저장

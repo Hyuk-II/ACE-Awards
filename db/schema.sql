@@ -58,3 +58,13 @@ alter table members     enable row level security;
 alter table assignments enable row level security;
 alter table entries     enable row level security;
 alter table settings    enable row level security;
+
+-- Supabase는 public 테이블에 anon·authenticated 권한을 자동으로 모두 준다.
+-- TRUNCATE는 RLS로 막히지 않으므로 권한 자체를 회수한다. 로컬 Postgres에는 이 역할이 없어 건너뛴다.
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = 'anon') then
+    revoke all on groups, members, assignments, entries, settings from anon, authenticated;
+    revoke all on all sequences in schema public from anon, authenticated;
+  end if;
+end $$;
