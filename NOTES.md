@@ -1,5 +1,17 @@
 # NOTES
 
+## 2026-11-29 Supabase Transaction pooler에서 동시 쿼리가 멈춘다 (파이프라이닝)
+- 관찰: Supabase DB에 붙인 로컬 서버에서 `/me`, `/admin`이 30초 넘게 응답하지 않았다. 서버 로그에는 오류가 없었다. postgres.js는 동시 쿼리가 연결 수보다 많으면 한 연결에 여러 쿼리를 이어 보내는데(파이프라이닝, 기본 `max_pipeline: 100`), Transaction pooler는 이를 지원하지 않아 응답이 오지 않는다. 로컬 Postgres는 파이프라이닝을 지원해 드러나지 않았다.
+  - 측정 (동시 쿼리, 15초 넘으면 멈춤으로 판정):
+    | 연결 수 | max_pipeline | 4개 | 20개 |
+    | --- | --- | --- | --- |
+    | 5 | 100 (기본) | 61ms | 멈춤 |
+    | 1 | 100 (기본) | 멈춤 | - |
+    | 5 | 1 | 65ms | 69ms |
+    | 1 | 1 | 86ms | 160ms |
+  - 해결: `db.ts`에 `max_pipeline: 1`. 수정 후 Supabase DB로 관리자 흐름 36개 항목 통과, 응답 시간 `/me` 85ms, `/admin` 58ms, `/admin/roster` 50ms (로컬 서버 → 서울 pooler). DB 왕복은 `select 1` 7ms.
+- 확인 방법: scratchpad 스크립트로 연결 수·`max_pipeline` 조합별 `Promise.all` 시간 측정, 브라우저 확인 스크립트
+
 ## 2026-11-29 Supabase 프로젝트 접속과 스키마 적용
 - 관찰:
   - 리전 ap-northeast-2(서울), Transaction pooler 포트 6543으로 접속됨. 접속 역할 `postgres`(`rolbypassrls = true`), PostgreSQL 17.12.

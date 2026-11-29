@@ -12,7 +12,7 @@
   - 일시 중지 방지: 3주 동안 띄워 둘 계획이라 작성 기간 앞뒤로 1주 넘게 접속이 없을 수 있다. 기록을 주기적으로 지우는 방식은 실제 문구를 지울 위험만 있고 효과는 쿼리 한 번과 같다. → Vercel Cron이 하루 한 번 `/api/keep-alive`(members 수를 세는 쿼리) 호출. Hobby Cron은 하루 1회까지이고, 지정한 시각의 1시간 안에서 실행된다. `CRON_SECRET`으로 보호.
 - 결정: 위 추천안 전부 + 하루 한 번 깨우는 Cron
   - `vercel.json`: `regions: ["icn1"]`, Cron `0 18 * * *`(UTC, 한국 시각 03시)
-  - `db.ts`: `NODE_ENV=production`이면 `max: 1`
+  - `db.ts`: `NODE_ENV=production`이면 `max: 1`, 그리고 항상 `max_pipeline: 1`. 이게 없으면 `max: 1`에서 화면이 멈춘다 (NOTES.md 2026-11-29 파이프라이닝)
   - `db/schema.sql`: 5개 테이블 RLS 켜기 (정책 없음). 로컬에서도 같은 스키마를 쓴다. 앱은 테이블 소유자로 접속해 영향 없음 (관리자 흐름 36개 항목 재확인)
   - 추가 (2026-11-29): Supabase가 자동으로 준 anon·authenticated 권한 회수. TRUNCATE는 RLS로 막히지 않기 때문 (NOTES.md)
 - 이유: 사용자 결정 (2026-11-29, "추천안대로 다 진행해, Cron도 넣어")

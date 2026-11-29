@@ -10,6 +10,9 @@ export const sql =
     max: process.env.NODE_ENV === "production" ? 1 : 5,
     onnotice: () => {},
     prepare: false, // Supabase Transaction pooler는 prepared statement를 지원하지 않는다
+    // Transaction pooler는 파이프라이닝(한 연결에 여러 쿼리를 이어 보내기)도 지원하지 않는다.
+    // 동시 쿼리가 연결 수보다 많으면 postgres.js가 파이프라이닝을 해서 응답이 오지 않고 멈춘다 (NOTES.md)
+    max_pipeline: 1,
   });
 
 // 개발 서버 핫리로드 때 연결이 계속 늘어나지 않게 재사용한다
