@@ -33,6 +33,9 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 
+# 작업용 비밀 정보 (DB 비밀번호 등). 로컬에만 둔다.
+Security.md
+
 # vercel
 .vercel
 

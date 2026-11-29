@@ -6,7 +6,8 @@ const globalForDb = globalThis as unknown as { sql?: postgres.Sql };
 export const sql =
   globalForDb.sql ??
   postgres(process.env.DATABASE_URL!, {
-    max: 5,
+    // 배포(Vercel 함수)에서는 Supabase 문서 권장대로 인스턴스당 연결 1개
+    max: process.env.NODE_ENV === "production" ? 1 : 5,
     onnotice: () => {},
     prepare: false, // Supabase Transaction pooler는 prepared statement를 지원하지 않는다
   });

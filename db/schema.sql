@@ -49,3 +49,12 @@ create table if not exists settings (
 );
 
 insert into settings (id) values (1) on conflict (id) do nothing;
+
+-- Supabase Data API(anon·authenticated 역할)로는 아무것도 읽고 쓸 수 없게 한다.
+-- 정책을 만들지 않으므로 API 요청은 모두 거부된다. 앱은 테이블 소유자(postgres)로 직접 접속해 RLS를 거치지 않는다.
+-- entries에 작성자와 문구가 같이 있어 익명성을 지키려는 설정이다 (DECISIONS.md "배포 구성").
+alter table groups      enable row level security;
+alter table members     enable row level security;
+alter table assignments enable row level security;
+alter table entries     enable row level security;
+alter table settings    enable row level security;

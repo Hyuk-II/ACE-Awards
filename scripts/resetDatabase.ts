@@ -1,4 +1,5 @@
-// 로컬 DB의 테이블을 모두 지우고 db/schema.sql로 다시 만든다. 로컬 개발 전용.
+// 테이블을 모두 지우고 db/schema.sql로 다시 만든다. 데이터가 전부 사라진다.
+// 로컬: npm run db:reset / Supabase: npm run supabase:db:reset (.env.supabase.local)
 import { readFileSync } from "node:fs";
 import { sql } from "../src/lib/db";
 

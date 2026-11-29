@@ -33,7 +33,7 @@
 - Next.js 16 (App Router, `cacheComponents` 켜짐) + TypeScript + Tailwind CSS 4
 - DB: PostgreSQL. 로컬은 Homebrew Postgres(`ace_dev`), 배포는 Supabase. `postgres` 라이브러리로 `DATABASE_URL`에 직접 접속 (supabase-js 안 씀)
 - 로그인: bcrypt 해시 + jose로 서명한 세션 쿠키 (직접 구현)
-- 배포: Vercel (아직 안 함)
+- 배포: Vercel + Supabase (진행 중, DECISIONS.md "배포 구성")
 
 ## 명령
 
@@ -50,7 +50,15 @@ npm run db:reset           # 테이블을 지우고 db/schema.sql로 다시 만�
 npm run db:seed-sample     # 샘플 명단 46명, 비밀번호 1234, 작성 열림
 npm run assign             # 모든 그룹에 랜덤 배정 (새 회차, 재배정 경고 없음)
 npm run admin:create -- <이름> <그룹> <비밀번호>   # 첫 관리자 만들기 (실제 운영 시작 때)
+
+# Supabase (.env.supabase.local의 DATABASE_URL 사용). reset은 배포 DB를 전부 지운다
+npm run supabase:db:reset
+npm run supabase:seed-sample
+npm run supabase:admin:create -- <이름> <그룹> <비밀번호>
 ```
+
+- `.env.local`은 항상 로컬 DB를 가리킨다. Supabase 주소는 `.env.supabase.local`에만 둔다.
+- 배포: Vercel(함수 리전 `icn1`), 환경변수 `DATABASE_URL`, `SESSION_SECRET`, `CRON_SECRET`. Cron이 하루 한 번 `/api/keep-alive`를 불러 Supabase 일시 중지를 막는다 (`vercel.json`).
 
 샘플 명단의 관리자는 회장단 `이회장`, `김부회장` (비밀번호 1234).
 
@@ -64,3 +72,4 @@ npm run admin:create -- <이름> <그룹> <비밀번호>   # 첫 관리자 만�
 - 상장 자체(양식, 발행 문구, 날짜, 인쇄)는 만들지 않는다. 시스템은 상 이름과 이유만 모으고, 상장은 관리자가 CSV를 받아 직접 출력한다 (DECISIONS.md).
 - 화면은 폰(320px)부터 모니터(1920px)까지 모두 지원한다. 1024px(`lg`) 이상에서는 로그인과 내 상장 화면이 두 칸이 된다. 화면을 바꾸면 320, 390, 768, 1024, 1440 폭에서 가로 스크롤, 잘린 글자, 40px 미만 터치 영역이 없는지 확인한다.
 - 커밋 메시지는 한국어 한 줄 요약. 브랜치는 main.
+- `Security.md`는 작업용 비밀 정보(DB 비밀번호 등)를 담는 로컬 전용 파일이다. `.gitignore`에 있다. 내용을 다른 파일, 커밋, 응답에 옮겨 적지 않는다.

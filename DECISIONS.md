@@ -1,5 +1,27 @@
 # DECISIONS
 
+## 2026-11-29 배포 구성 (Supabase + Vercel)
+- 상태: 결정
+- 배경: 참여자가 접속할 주소가 필요하다. 스택은 Vercel + Supabase Postgres로 정해져 있다 ("기술 스택" 항목). 확인한 사실은 NOTES.md 2026-11-29 "배포 전 확인한 Supabase·Vercel 사실"에 있다.
+- 선택지와 추천:
+  - 리전: Supabase는 Northeast Asia (Seoul), Vercel 함수는 `icn1`(서울). Vercel은 지정하지 않으면 `iad1`(미국 동부)에서 실행되어 DB 왕복마다 태평양을 건넌다. → `vercel.json`에 `"regions": ["icn1"]`
+  - DB 접속: Transaction pooler(포트 6543) + `?sslmode=require`. 코드는 이미 `prepare: false`라 그대로 쓴다. 직접 연결(5432)은 무료 요금제에서 IPv6 전용이라 쓰지 않는다.
+  - 연결 수: Supabase 문서는 서버리스에서 `max: 1`을 권한다. 현재 `max: 5`. 46명 규모라 어느 쪽도 한도에 닿기 어렵다. → 문서 권장대로 배포 환경만 `max: 1` (추천)
+  - Supabase Data API: `public` 테이블은 기본으로 REST API에 노출되고, RLS가 없으면 anon 키로 읽고 쓸 수 있다. `entries`에 작성자와 문구가 같이 있어 익명성 요구(완료 기준 3)가 깨질 수 있다. 앱은 API를 안 쓰고 `postgres` 역할(RLS 무시)로 직접 접속한다. → Data API 끄기 + 5개 테이블에 RLS 켜기 (추천)
+  - 첫 데이터: 샘플 명단으로 배포 확인 → 스키마 초기화 → `admin:create`로 실제 관리자 → 관리자 화면에서 실제 명단 등록 (추천)
+  - 일시 중지 방지: 3주 동안 띄워 둘 계획이라 작성 기간 앞뒤로 1주 넘게 접속이 없을 수 있다. 기록을 주기적으로 지우는 방식은 실제 문구를 지울 위험만 있고 효과는 쿼리 한 번과 같다. → Vercel Cron이 하루 한 번 `/api/keep-alive`(members 수를 세는 쿼리) 호출. Hobby Cron은 하루 1회까지이고, 지정한 시각의 1시간 안에서 실행된다. `CRON_SECRET`으로 보호.
+- 결정: 위 추천안 전부 + 하루 한 번 깨우는 Cron
+  - `vercel.json`: `regions: ["icn1"]`, Cron `0 18 * * *`(UTC, 한국 시각 03시)
+  - `db.ts`: `NODE_ENV=production`이면 `max: 1`
+  - `db/schema.sql`: 5개 테이블 RLS 켜기 (정책 없음). 로컬에서도 같은 스키마를 쓴다. 앱은 테이블 소유자로 접속해 영향 없음 (관리자 흐름 36개 항목 재확인)
+- 이유: 사용자 결정 (2026-11-29, "추천안대로 다 진행해, Cron도 넣어")
+- 남은 일:
+  1. 사용자: Supabase 프로젝트 생성(서울), Data API 끄기, Transaction pooler 문자열을 `.env.supabase.local`에 저장
+  2. Claude: Supabase에 스키마·RLS 적용(`npm run supabase:db:reset`) / 샘플 데이터
+  3. 사용자: Vercel에서 GitHub 저장소 가져오기, 환경변수 3개(`DATABASE_URL`, `SESSION_SECRET`, `CRON_SECRET`), 배포
+  4. Claude: 배포 주소에서 로그인~작성~관리자 흐름 확인
+  5. 실제 명단으로 전환
+
 ## 2026-11-28 관리자 화면 구성
 - 상태: 결정
 - 배경: 2순위 관리자 기능(명단 등록, 배정, 진행 현황, 열기/닫기, CSV 내보내기, 비밀번호 초기화)을 어떤 화면에 나눠 둘지 정해야 한다.

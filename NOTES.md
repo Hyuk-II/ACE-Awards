@@ -1,5 +1,15 @@
 # NOTES
 
+## 2026-11-29 배포 전 확인한 Supabase·Vercel 사실
+- 관찰:
+  - DB 환경변수 없이도 `npm run build`가 성공한다 (DB 조회는 모두 요청 때 실행). Vercel 빌드에 DB가 필요 없다.
+  - `postgres` 4.1.1은 연결 문자열의 `?sslmode=require`를 `ssl` 옵션으로 읽는다 (`node_modules/postgres/src/index.js` 479행).
+  - Supabase: 서버리스는 Transaction pooler(6543) 권장, prepared statement 미지원(`prepare: false`), 사용자 이름은 `postgres.<project-ref>`, 호스트는 Connect 화면에서 복사. 직접 연결은 무료 요금제에서 IPv6 전용.
+  - Supabase: `public` 테이블은 기본으로 anon·authenticated에 select/insert/update/delete 권한이 붙어 Data API로 노출된다. RLS를 켜고 정책이 없으면 API 요청은 모두 거부된다. `postgres` 역할은 `bypassrls`. Data API는 대시보드 Integrations > Data API에서 끌 수 있다.
+  - Supabase 무료 요금제: 1주 동안 쓰지 않으면 일시 중지, 활성 프로젝트 2개, DB 500MB, 자동 백업 없음.
+  - Vercel: 함수 기본 리전은 `iad1`(워싱턴 D.C.). 서울은 `icn1`, `vercel.json`의 `regions`로 지정. Hobby는 리전 1개. 환경변수 변경은 다음 배포부터 적용. `main`에 push하면 프로덕션 배포, 다른 브랜치는 미리보기 배포.
+- 확인 방법: 환경변수를 뺀 빌드 실행, postgres 소스 grep, 공식 문서 (supabase.com/docs/guides/database/connecting-to-postgres, /guides/api/securing-your-api, /guides/database/postgres/row-level-security, supabase.com/pricing, vercel.com/docs/functions/configuring-functions/region, /docs/environment-variables, /docs/git)
+
 ## 2026-11-29 관리자 화면 확인 결과
 - 관찰: 관리자 흐름 36개 항목이 모두 통과했다 (배정, 재배정 확인 칸, 비관리자 차단과 CSV 403, CSV에 작성자 없음, 그룹 추가, 명단 일괄 등록과 중복 건너뜀, 형식 오류 시 입력 유지, k 저장, 비밀번호 초기화·변경, 마감·열기). `/admin`, `/admin/roster`, `/password`, `/me`를 320·390·768·1024·1440px에서 검사해 가로 스크롤, 화면 밖 요소, 12px 미만 글자, 40px 미만 터치 영역이 없었다.
   - 고친 것: 명단 등록의 "관리자 권한 주기" 체크박스 줄이 28px → 44px(`min-h-11`).
