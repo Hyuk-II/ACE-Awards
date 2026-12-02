@@ -7,7 +7,8 @@ import { readSessionMemberId } from "@/lib/session";
 export default function LoginPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center px-6 py-12 lg:grid lg:max-w-5xl lg:grid-cols-2 lg:items-center lg:gap-20 lg:px-10">
-      <div>
+      {/* 마크·ACE·Awards를 한 묶음으로 가운데 정렬. 묶음 자체는 왼쪽 칸에 둔다 */}
+      <div className="flex w-fit flex-col items-center">
         <Image
           src="/ace-logo-mark.png"
           alt="학생회 ACE 로고"
@@ -16,9 +17,10 @@ export default function LoginPage() {
           priority
           className="h-auto w-32 lg:w-44"
         />
-        <h1 className="mt-6 font-serif font-extrabold text-gilt">
-          <span className="block text-7xl tracking-[0.2em] lg:text-8xl">ACE</span>
-          <span className="mt-1 block text-3xl tracking-[0.32em] lg:text-4xl">Awards</span>
+        {/* 자간(tracking)은 마지막 글자 뒤에도 붙으므로 같은 만큼 오른쪽 여백을 빼서 실제 가운데에 맞춘다 */}
+        <h1 className="mt-6 flex flex-col items-center font-serif font-extrabold text-gilt">
+          <span className="mr-[-0.2em] text-7xl tracking-[0.2em] lg:text-8xl">ACE</span>
+          <span className="mr-[-0.32em] mt-1 text-3xl tracking-[0.32em] lg:text-4xl">Awards</span>
         </h1>
       </div>
 

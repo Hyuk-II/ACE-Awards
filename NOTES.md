@@ -1,5 +1,10 @@
 # NOTES
 
+## 2026-12-02 내부 IP로 개발 서버에 접속하면 주기적으로 새로고침된다
+- 관찰: `http://172.30.1.55:3000`으로 접속하면 HMR 웹소켓(`/_next/hmr`)이 `ERR_INVALID_HTTP_RESPONSE`로 거부되고, localhost로는 정상 연결된다. Next.js 16 개발 서버는 localhost와 시작한 호스트 이름 말고는 개발용 요청을 막는다. `next.config.ts`에 `allowedDevOrigins: ["172.*.*.*", "192.168.*.*", "10.*.*.*"]`를 넣자 같은 주소로 웹소켓이 정상 연결됐다. 개발 서버는 next.config 변경을 감지해 스스로 다시 시작한다. 배포(Vercel)에는 해당 없음.
+- 확인 방법: playwright-core로 두 주소에서 웹소켓 이벤트·콘솔 오류 비교, 문서 `node_modules/next/dist/docs/01-app/03-api-reference/05-config/01-next-config-js/allowedDevOrigins.md`
+- 참고: Next.js 16은 한 프로젝트 폴더에서 개발 서버를 하나만 띄울 수 있다 (두 번째 `next dev`는 기존 서버 PID를 알려 주고 종료).
+
 ## 2026-12-02 군바리 서로 배정 없앰 (공유 DB 적용)
 - 관찰: 공유 DB에 k 제약을 0~3으로 바꾸고 군바리 k=0, 군바리끼리의 현재 회차 배정 6건을 지웠다. 이후 배정 132건(다른 5개 국 각자 3명), 군바리 0건, 문구 0건. 로컬에서 명단 화면 "배정 안 함" 표시·저장, 군바리 참여자의 필수 0명, 트리에서 자유 작성 가능을 확인.
 - 확인 방법: psql 읽기 전용 조회, playwright-core 스크립트
