@@ -37,6 +37,9 @@ describe("effectiveK", () => {
     expect(effectiveK(1, 2)).toBe(0);
     expect(effectiveK(0, 2)).toBe(0);
   });
+  it("k가 0이면 배정하지 않는다 (그룹 안에서 서로 쓰지 않음)", () => {
+    expect(effectiveK(3, 0)).toBe(0);
+  });
 });
 
 describe("assignRing", () => {

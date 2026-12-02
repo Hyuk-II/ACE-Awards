@@ -57,7 +57,7 @@ export async function setGroupK(formData: FormData) {
   await requireAdmin();
   const groupId = Number(formData.get("groupId"));
   const k = Number(formData.get("k"));
-  if (![2, 3].includes(k)) return;
+  if (![0, 2, 3].includes(k)) return; // 0: 그룹 안에서 서로 배정하지 않음
   await sql`update groups set k = ${k} where id = ${groupId}`;
   refresh();
 }

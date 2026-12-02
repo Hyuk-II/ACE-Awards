@@ -61,6 +61,7 @@ async function AdminRoster() {
                         defaultValue={g.k}
                         className={`${adminInputClass} w-auto py-2`}
                       >
+                        <option value={0}>배정 안 함</option>
                         <option value={2}>2명</option>
                         <option value={3}>3명</option>
                       </select>

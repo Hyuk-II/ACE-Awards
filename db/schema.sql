@@ -3,7 +3,7 @@
 create table if not exists groups (
   id          serial primary key,
   name        text not null unique,          -- 국 이름. 회장단(운영진)은 국이 없다
-  k           int  not null default 2 check (k between 1 and 3),
+  k           int  not null default 2 check (k between 0 and 3),   -- 0이면 그 그룹은 필수 배정 없음 (군바리)
   sort_order  int  not null default 0
 );
 
