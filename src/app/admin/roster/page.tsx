@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { setGroupK } from "@/app/actions/adminActions";
+import { setGroupK, setStaffCanWrite } from "@/app/actions/adminActions";
 import { SiteHeader } from "@/components/SiteHeader";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { BulkPasswordForm } from "@/components/admin/BulkPasswordForm";
@@ -98,13 +98,33 @@ async function AdminRoster() {
             운영진 <span className="text-sm font-normal text-frost/70">{staff.length}명</span>
           </h2>
           <p className="mt-1 text-sm text-frost/70">
-            명단 밖 관리자 계정(회장단)입니다. 문구를 쓰지도 받지도 않고 배정·진행 현황·CSV에
-            들어가지 않습니다. 추가는 <code className="text-frost">npm run staff:create</code>로
-            합니다.
+            명단 밖 관리자 계정(회장단)입니다. 배정·진행 현황·CSV에 들어가지 않고 문구를 받지
+            않습니다. &quot;작성 허용&quot;을 켜면 누구에게나 문구를 쓸 수 있습니다. 추가는{" "}
+            <code className="text-frost">npm run staff:create</code>로 합니다.
           </p>
-          <p className="mt-3 text-sm leading-7 text-frost/80">
-            {staff.length > 0 ? staff.map((s) => s.name).join(", ") : "아직 없습니다."}
-          </p>
+          {staff.length === 0 ? (
+            <p className="mt-3 text-sm text-frost/60">아직 없습니다.</p>
+          ) : (
+            <ul className="mt-3 divide-y divide-fir-line">
+              {staff.map((s) => (
+                <li key={s.id} className="flex items-center justify-between gap-3 py-1">
+                  <span className="text-sm text-snow">
+                    {s.name}
+                    <span className="ml-2 text-xs text-frost/60">
+                      {s.canWrite ? "작성 가능" : "작성 안 함"}
+                    </span>
+                  </span>
+                  <form action={setStaffCanWrite}>
+                    <input type="hidden" name="memberId" value={s.id} />
+                    <input type="hidden" name="canWrite" value={String(!s.canWrite)} />
+                    <button type="submit" className={`${adminSecondaryButtonClass} py-2`}>
+                      {s.canWrite ? "작성 허용 해제" : "작성 허용"}
+                    </button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       </section>
 

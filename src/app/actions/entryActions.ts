@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { sql } from "@/lib/db";
 import {
+  canWriteEntries,
   findMember,
   isRequiredTarget,
   isWritingOpen,
@@ -20,7 +21,7 @@ export async function saveEntry(
   formData: FormData,
 ): Promise<EntryFormState> {
   const me = await requireMember();
-  if (me.groupName === null) {
+  if (!canWriteEntries(me)) {
     return { error: "운영진 계정은 미리보기만 됩니다. 저장되지 않았습니다." };
   }
   if (!(await isWritingOpen())) return { error: "작성 기간이 끝났습니다. 저장되지 않았습니다." };
@@ -51,7 +52,7 @@ export async function saveEntry(
 
 export async function deleteEntry(formData: FormData) {
   const me = await requireMember();
-  if (!(await isWritingOpen())) return;
+  if (!canWriteEntries(me) || !(await isWritingOpen())) return;
   const entryId = Number(formData.get("entryId"));
   await sql`delete from entries where id = ${entryId} and writer_id = ${me.id}`;
   refresh();

@@ -4,6 +4,7 @@ import { AwardEntryForm } from "@/components/AwardEntryForm";
 import { SiteHeader } from "@/components/SiteHeader";
 import { StaffPreviewNotice } from "@/components/StaffPreviewNotice";
 import {
+  canWriteEntries,
   findMember,
   findMyEntryFor,
   isRequiredTarget,
@@ -26,7 +27,7 @@ export default function WriteAwardPage({ searchParams }: PageProps<"/write">) {
 async function WriteAward({ searchParams }: Pick<PageProps<"/write">, "searchParams">) {
   const me = await requireMember();
   const params = await searchParams;
-  const preview = me.groupName === null && <StaffPreviewNotice />; // 운영진의 미리보기
+  const preview = !canWriteEntries(me) && <StaffPreviewNotice />; // 쓸 수 없는 운영진의 미리보기
 
   if (!(await isWritingOpen())) {
     return (

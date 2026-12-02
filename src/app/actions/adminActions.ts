@@ -192,3 +192,12 @@ export async function setPasswordsInBulk(
   refresh();
   return { message: `${rows.length}명의 비밀번호를 바꿨습니다.` };
 }
+
+/** 운영진의 문구 작성 허용을 켜고 끈다 (운영진은 배정·받기와 상관없이 쓰기만 한다) */
+export async function setStaffCanWrite(formData: FormData) {
+  await requireAdmin();
+  const memberId = Number(formData.get("memberId"));
+  const canWrite = formData.get("canWrite") === "true";
+  await sql`update members set staff_can_write = ${canWrite} where id = ${memberId} and group_id is null`;
+  refresh();
+}

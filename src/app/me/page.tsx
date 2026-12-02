@@ -5,6 +5,7 @@ import { SealMark } from "@/components/SealMark";
 import { SiteHeader } from "@/components/SiteHeader";
 import { StaffPreviewNotice } from "@/components/StaffPreviewNotice";
 import {
+  canWriteEntries,
   isWritingOpen,
   listMyEntries,
   listRequiredTargets,
@@ -24,7 +25,8 @@ export default function MyAwardsPage({ searchParams }: PageProps<"/me">) {
 
 async function MyAwards({ searchParams }: Pick<PageProps<"/me">, "searchParams">) {
   const me = await requireMember();
-  const isStaff = me.groupName === null; // 운영진이 참여자 화면을 미리 보는 중
+  const isStaff = me.groupName === null; // 운영진 (배정 없음)
+  const previewOnly = !canWriteEntries(me); // 쓸 수 없는 운영진이 미리 보는 중
   const [required, entries, open, params] = await Promise.all([
     listRequiredTargets(me.id),
     listMyEntries(me.id),
@@ -42,7 +44,7 @@ async function MyAwards({ searchParams }: Pick<PageProps<"/me">, "searchParams">
         누구에게 어떤 상을 줄까요
       </h1>
 
-      {isStaff && <StaffPreviewNotice />}
+      {previewOnly && <StaffPreviewNotice />}
 
       {!isStaff && (me.isAdmin || !me.passwordChanged || params.password === "changed") && (
         <div className="mt-5 flex max-w-2xl flex-col gap-3">

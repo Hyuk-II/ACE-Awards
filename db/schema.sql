@@ -14,7 +14,8 @@ create table if not exists members (
   password_hash     text not null,
   password_changed  boolean not null default false,
   last_seen_at      timestamptz,
-  is_admin          boolean not null default false
+  is_admin          boolean not null default false,
+  staff_can_write   boolean not null default false   -- 운영진 중 문구를 쓸 수 있는 사람 (받지는 않음)
 );
 
 -- 필수 작성 배정. round가 바뀌면 이전 배정은 기록으로만 남는다.

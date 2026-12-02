@@ -3,7 +3,12 @@ import { Suspense } from "react";
 import { RosterTree } from "@/components/RosterTree";
 import { SiteHeader } from "@/components/SiteHeader";
 import { StaffPreviewNotice } from "@/components/StaffPreviewNotice";
-import { isWritingOpen, listRosterForViewer, requireMember } from "@/lib/participantQueries";
+import {
+  canWriteEntries,
+  isWritingOpen,
+  listRosterForViewer,
+  requireMember,
+} from "@/lib/participantQueries";
 import { TREE_STAR_GROUP_NAME } from "@/lib/treeStarGroup";
 
 // 로그인 후 메인 화면: 3D 크리스마스 트리로 보는 전체 명단 (DECISIONS.md 2026-12-02)
@@ -32,7 +37,7 @@ async function MembersTree({ searchParams }: Pick<PageProps<"/members">, "search
 
   return (
     <>
-      {isStaff && <StaffPreviewNotice />}
+      {!canWriteEntries(me) && <StaffPreviewNotice />}
       {!isStaff && (
         <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm">
           {params.saved && <p className="py-1 text-gilt-soft">저장했습니다.</p>}

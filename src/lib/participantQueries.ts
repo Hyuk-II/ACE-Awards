@@ -8,11 +8,18 @@ import { readSessionMemberId } from "./session";
 export type Member = {
   id: number;
   name: string;
-  /** null이면 운영진(명단 밖 관리자). 문구를 쓰지도 받지도 않는다. */
+  /** null이면 운영진(명단 밖 관리자). 배정되지 않고 문구를 받지 않는다. */
   groupName: string | null;
   isAdmin: boolean;
   passwordChanged: boolean;
+  /** 운영진이지만 문구를 쓸 수 있는지 (관리자 화면에서 켠다) */
+  staffCanWrite: boolean;
 };
+
+/** 문구를 쓰고 저장할 수 있는 사람: 참여자 전원 + 작성이 허용된 운영진 */
+export function canWriteEntries(m: Member): boolean {
+  return m.groupName !== null || m.staffCanWrite;
+}
 
 export type RequiredTarget = {
   targetId: number;
@@ -43,7 +50,7 @@ export async function requireMember(): Promise<Member> {
 export async function findMember(id: number): Promise<Member | null> {
   const rows = await sql<Member[]>`
     select m.id, m.name, g.name as "groupName", m.is_admin as "isAdmin",
-           m.password_changed as "passwordChanged"
+           m.password_changed as "passwordChanged", m.staff_can_write as "staffCanWrite"
     from members m left join groups g on g.id = m.group_id
     where m.id = ${id}`;
   return rows[0] ?? null;
