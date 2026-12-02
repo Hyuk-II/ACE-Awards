@@ -46,7 +46,7 @@ export async function saveEntry(
     do update set award_title = excluded.award_title, reason = excluded.reason,
                   kind = excluded.kind, updated_at = now()`;
 
-  redirect(`/me?saved=${targetId}`);
+  redirect(`/members?saved=${targetId}`);
 }
 
 export async function deleteEntry(formData: FormData) {

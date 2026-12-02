@@ -56,7 +56,10 @@ export function PasswordChangeForm() {
         >
           {pending ? "바꾸는 중" : "비밀번호 바꾸기"}
         </button>
-        <Link href="/me" className="py-3 text-sm text-frost/80 underline-offset-4 hover:underline">
+        <Link
+          href="/members"
+          className="py-3 text-sm text-frost/80 underline-offset-4 hover:underline"
+        >
           돌아가기
         </Link>
       </div>

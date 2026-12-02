@@ -23,7 +23,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
 
   await sql`update members set last_seen_at = now() where id = ${member.id}`;
   await createSession(member.id);
-  redirect(member.group_id === null ? "/admin" : "/me"); // 운영진은 관리자 화면으로
+  redirect(member.group_id === null ? "/admin" : "/members"); // 운영진은 관리자 화면으로
 }
 
 export type PasswordChangeState = { error?: string } | undefined;
@@ -53,7 +53,7 @@ export async function changePassword(
 
   const hash = await bcrypt.hash(next, 10);
   await sql`update members set password_hash = ${hash}, password_changed = true where id = ${memberId}`;
-  redirect("/me?password=changed");
+  redirect("/members?password=changed");
 }
 
 export async function logout() {

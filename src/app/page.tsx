@@ -36,6 +36,6 @@ export default function LoginPage() {
 }
 
 async function RedirectIfSignedIn() {
-  if ((await readSessionMemberId()) !== null) redirect("/me");
+  if ((await readSessionMemberId()) !== null) redirect("/members");
   return null;
 }

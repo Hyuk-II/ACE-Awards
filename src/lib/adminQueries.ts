@@ -9,7 +9,7 @@ import { requireMember, type Member } from "./participantQueries";
 /** 관리자만 통과시킨다. 일반 참여자는 내 상장 화면으로 보낸다. */
 export async function requireAdmin(): Promise<Member> {
   const me = await requireMember();
-  if (!me.isAdmin) redirect("/me");
+  if (!me.isAdmin) redirect("/members");
   return me;
 }
 

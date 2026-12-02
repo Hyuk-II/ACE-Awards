@@ -1,5 +1,14 @@
 # NOTES
 
+## 2026-12-02 3D 트리 메인 화면 확인
+- 관찰: 로컬 DB + 프로덕션 빌드에서 26개 항목 통과 (로그인→트리, 회전, 이름표, 헤더 빨간 점 3→작성 후 2, 꼭 쓸 사람 패널, 국 버튼·별 이름표·3D 장식 클릭→국 패널, Esc 닫기, 운영진, 동작 줄이기에서 멈춤, 320~1920px 레이아웃). 트리 캔버스는 폰 280~350px, 태블릿 460px, 노트북 540px 폭.
+- 확인 방법: playwright-core(시스템 Chrome, 소프트웨어 WebGL)
+- 주의:
+  - WebGL 캔버스는 기본 설정(preserveDrawingBuffer 없음)이라 `createImageBitmap`·`toDataURL`로 읽으면 비어 있다. 그려졌는지·도는지는 요소 스크린샷 비교로 확인한다.
+  - 화면에 캔버스가 두 개다(배경 눈, 트리). 트리는 `main canvas`로 찾는다.
+  - 별이 계속 움직여 자동 클릭이 "요소가 안정되지 않음"으로 실패했다. 사람도 누르기 어렵다고 보고, 장식·이름표에 마우스를 올리면 트리와 별이 멈추게 했다.
+  - GPU 없는 테스트 브라우저에서 고해상도(2배)로 그리면 페이지가 느려져 클릭이 멈췄다. 패널이 열려 트리를 가리는 동안에는 그리기를 멈춘다.
+
 ## 2026-12-02 내부 IP로 개발 서버에 접속하면 주기적으로 새로고침된다
 - 관찰: `http://172.30.1.55:3000`으로 접속하면 HMR 웹소켓(`/_next/hmr`)이 `ERR_INVALID_HTTP_RESPONSE`로 거부되고, localhost로는 정상 연결된다. Next.js 16 개발 서버는 localhost와 시작한 호스트 이름 말고는 개발용 요청을 막는다. `next.config.ts`에 `allowedDevOrigins: ["172.*.*.*", "192.168.*.*", "10.*.*.*"]`를 넣자 같은 주소로 웹소켓이 정상 연결됐다. 개발 서버는 next.config 변경을 감지해 스스로 다시 시작한다. 배포(Vercel)에는 해당 없음.
 - 확인 방법: playwright-core로 두 주소에서 웹소켓 이벤트·콘솔 오류 비교, 문서 `node_modules/next/dist/docs/01-app/03-api-reference/05-config/01-next-config-js/allowedDevOrigins.md`

@@ -101,7 +101,10 @@ export function AwardEntryForm({ fixedTarget, candidates = [], initial }: Props)
         >
           {pending ? "저장하는 중" : "저장"}
         </button>
-        <Link href="/me" className="py-3 text-sm text-frost/80 underline-offset-4 hover:underline">
+        <Link
+          href="/members"
+          className="py-3 text-sm text-frost/80 underline-offset-4 hover:underline"
+        >
           돌아가기
         </Link>
       </div>

@@ -1,0 +1,91 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import type { RequiredTarget } from "@/lib/participantQueries";
+import { SealMark } from "./SealMark";
+import { SideDrawer } from "./SideDrawer";
+
+// 헤더의 "꼭 쓸 사람" 버튼. 빨간 점 안 숫자 = 아직 안 쓴 필수 인원.
+// 누르면 오른쪽 패널에 필수 작성 명단과 쓰기 버튼이 나온다.
+
+type Props = { required: RequiredTarget[]; writingOpen: boolean };
+
+export function RequiredWritingMenu({ required, writingOpen }: Props) {
+  const [open, setOpen] = useState(false);
+  const remaining = required.filter((t) => !t.written).length;
+  const showBadge = writingOpen && remaining > 0;
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label={`꼭 쓸 사람${showBadge ? `, ${remaining}명 남음` : ""}`}
+        className="relative rounded-md px-2 py-2.5 text-sm font-semibold text-gilt-soft hover:text-snow"
+      >
+        꼭 쓸 사람
+        {showBadge && (
+          <span
+            aria-hidden
+            className="absolute -right-1.5 top-0.5 flex size-5 items-center justify-center rounded-full bg-[#e0392d] text-[11px] font-bold leading-none text-white shadow-[0_0_0_2px_var(--color-pine)]"
+          >
+            {remaining}
+          </span>
+        )}
+      </button>
+
+      <SideDrawer
+        open={open}
+        onClose={() => setOpen(false)}
+        label="꼭 써야 할 사람"
+        title={
+          <>
+            <p className="font-serif text-2xl font-extrabold text-snow">꼭 써야 할 사람</p>
+            <p className="mt-1 text-sm text-frost/80">
+              {required.length}명 중 {required.length - remaining}명 작성
+            </p>
+          </>
+        }
+      >
+        {required.length === 0 ? (
+          <p className="mt-5 text-sm text-frost/70">배정된 사람이 없습니다.</p>
+        ) : (
+          <ul className="mt-2 divide-y divide-fir-line">
+            {required.map((t) => (
+              <li key={t.targetId} className="flex items-center gap-3 py-3">
+                <SealMark stamped={t.written} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-serif text-lg font-extrabold text-snow">
+                    {t.name}
+                  </span>
+                  <span className="text-xs text-frost/60">
+                    {t.written ? "작성 완료" : "아직 안 씀"}
+                  </span>
+                </span>
+                {writingOpen && (
+                  <Link
+                    href={`/write?to=${t.targetId}`}
+                    className={
+                      t.written
+                        ? "rounded-md px-3 py-2.5 text-sm text-frost/80 underline-offset-4 hover:underline"
+                        : "rounded-md bg-gilt px-4 py-2.5 text-sm font-semibold text-pine hover:bg-gilt-soft"
+                    }
+                  >
+                    {t.written ? "고치기" : "쓰기"}
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        <Link
+          href="/me"
+          className="mt-6 inline-block py-2.5 text-sm text-frost/80 underline underline-offset-4 hover:text-snow"
+        >
+          내가 쓴 문구 보기
+        </Link>
+      </SideDrawer>
+    </>
+  );
+}
