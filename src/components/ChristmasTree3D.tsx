@@ -488,7 +488,10 @@ export function ChristmasTree3D({ ornaments, star, selectedId, onSelect, paused 
 
   const all = star ? [star, ...ornaments] : ornaments;
   return (
-    <div ref={wrapRef} className="relative mx-auto aspect-[4/5] w-full max-w-[460px] select-none lg:max-w-[540px]">
+    <div
+      ref={wrapRef}
+      className="relative mx-auto aspect-[4/5] w-full max-w-[460px] select-none lg:max-w-[540px]"
+    >
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden />
       {/* 장식 이름표: 키보드·화면 낭독기는 트리 아래 국 목록 버튼을 쓴다 */}
       {all.map((item) => (
