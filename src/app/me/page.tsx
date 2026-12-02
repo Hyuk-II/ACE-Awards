@@ -124,10 +124,10 @@ async function MyAwards({ searchParams }: Pick<PageProps<"/me">, "searchParams">
             <section className="mt-10 rounded-lg bg-fir px-5 py-5">
               <h2 className="text-lg font-semibold text-snow">더 주고 싶은 사람이 있나요?</h2>
               <Link
-                href="/write"
+                href="/members"
                 className="mt-4 inline-block rounded-md border border-gilt px-4 py-2.5 text-sm font-semibold text-gilt hover:bg-gilt hover:text-pine"
               >
-                사람 골라서 쓰기
+                전체 명단 보기
               </Link>
             </section>
           )}

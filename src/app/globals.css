@@ -62,8 +62,26 @@
   animation: stamp-in 520ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
 }
 
+/* 전체 명단 트리 맨 위 별: 은은하게 반짝인다 */
+@keyframes star-twinkle {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 4px rgb(226 201 138 / 0.55));
+    transform: scale(1);
+  }
+  50% {
+    filter: drop-shadow(0 0 14px rgb(255 240 190 / 0.95));
+    transform: scale(1.07);
+  }
+}
+
+.tree-star {
+  animation: star-twinkle 2.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .stamp-in {
+  .stamp-in,
+  .tree-star {
     animation: none;
   }
 }

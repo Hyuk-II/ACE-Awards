@@ -101,3 +101,34 @@ export async function listOtherMembers(selfId: number) {
     where m.id <> ${selfId}
     order by g.sort_order, m.name`;
 }
+
+export type RosterGroup = {
+  id: number;
+  name: string;
+  members: { id: number; name: string; required: boolean; written: boolean }[];
+};
+
+/** 전체 명단(운영진 제외)을 국별로. required·written은 보는 사람 기준(내 배정, 내가 썼는지)이다 */
+export async function listRosterForViewer(viewerId: number): Promise<RosterGroup[]> {
+  const rows = await sql<
+    {
+      groupId: number;
+      groupName: string;
+      id: number;
+      name: string;
+      required: boolean;
+      written: boolean;
+    }[]
+  >`
+    select g.id as "groupId", g.name as "groupName", m.id, m.name,
+           exists (select 1 from assignments a join settings s on s.id = 1 and a.round = s.current_round
+                   where a.writer_id = ${viewerId} and a.target_id = m.id) as required,
+           exists (select 1 from entries e where e.writer_id = ${viewerId} and e.target_id = m.id) as written
+    from members m join groups g on g.id = m.group_id
+    order by g.sort_order, g.id, m.name`;
+  return [...Map.groupBy(rows, (r) => r.groupId)].map(([id, list]) => ({
+    id,
+    name: list[0].groupName,
+    members: list.map(({ id, name, required, written }) => ({ id, name, required, written })),
+  }));
+}

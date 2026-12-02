@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { setGroupK } from "@/app/actions/adminActions";
 import { SiteHeader } from "@/components/SiteHeader";
 import { AdminNav } from "@/components/admin/AdminNav";
+import { BulkPasswordForm } from "@/components/admin/BulkPasswordForm";
 import { GroupAddForm } from "@/components/admin/GroupAddForm";
 import { PasswordResetForm } from "@/components/admin/PasswordResetForm";
 import { RosterImportForm } from "@/components/admin/RosterImportForm";
@@ -117,6 +118,15 @@ async function AdminRoster() {
           ) : (
             <RosterImportForm groups={groups} />
           )}
+        </section>
+
+        <section className="mt-12">
+          <h2 className="text-lg font-semibold text-snow">비밀번호 한 번에 정하기</h2>
+          <p className="mb-4 mt-1 text-sm text-frost/70">
+            학번처럼 사람마다 다른 비밀번호를 줄마다 &quot;이름 비밀번호&quot;로 붙여넣습니다.
+            운영진도 됩니다. 명단에 없는 이름이 하나라도 있으면 아무것도 바꾸지 않습니다.
+          </p>
+          <BulkPasswordForm />
         </section>
 
         <section className="mt-12">

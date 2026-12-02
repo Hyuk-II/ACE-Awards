@@ -144,3 +144,51 @@ export async function resetMemberPassword(
   refresh();
   return { message: `${row.name} 님의 비밀번호를 초기화했습니다.` };
 }
+
+/** "이름 비밀번호" 줄을 붙여넣어 여러 사람의 비밀번호를 한 번에 정한다 (학번 등). 운영진도 포함 */
+export async function setPasswordsInBulk(
+  _prev: AdminFormState,
+  formData: FormData,
+): Promise<AdminFormState> {
+  await requireAdmin();
+  const text = String(formData.get("lines") ?? "");
+  const { lines, errors } = parseRosterText(text);
+  const values = { lines: text };
+
+  const missing = lines
+    .filter((l) => l.password === null)
+    .map((l) => `${l.name}: 비밀번호가 없습니다.`);
+  const short = lines
+    .filter((l) => l.password !== null && l.password.length < PASSWORD_MIN)
+    .map((l) => `${l.name}: 비밀번호는 ${PASSWORD_MIN}자 이상이어야 합니다.`);
+  const problems = [...errors, ...missing, ...short];
+  if (problems.length > 0)
+    return { error: "고칠 줄이 있어 바꾸지 않았습니다.", details: problems, values };
+  if (lines.length === 0) return { error: '한 줄에 "이름 비밀번호"를 붙여넣으세요.', values };
+
+  const known = new Set(
+    (
+      await sql<
+        { name: string }[]
+      >`select name from members where name in ${sql(lines.map((l) => l.name))}`
+    ).map((r) => r.name),
+  );
+  const unknown = lines.filter((l) => !known.has(l.name)).map((l) => l.name);
+  if (unknown.length > 0)
+    return {
+      error: "명단에 없는 이름이 있어 바꾸지 않았습니다.",
+      details: unknown.map((n) => `${n}: 명단에 없습니다. 등록된 이름 그대로 쓰세요.`),
+      values,
+    };
+
+  const rows = await Promise.all(
+    lines.map(async (l) => ({ name: l.name, hash: await bcrypt.hash(l.password!, 10) })),
+  );
+  await sql.begin(async (tx) => {
+    for (const r of rows) {
+      await tx`update members set password_hash = ${r.hash}, password_changed = false where name = ${r.name}`;
+    }
+  });
+  refresh();
+  return { message: `${rows.length}명의 비밀번호를 바꿨습니다.` };
+}
