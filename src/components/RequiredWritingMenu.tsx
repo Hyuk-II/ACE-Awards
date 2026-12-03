@@ -8,6 +8,7 @@ import { SideDrawer } from "./SideDrawer";
 
 // 헤더의 "꼭 쓸 사람" 버튼. 빨간 점 안 숫자 = 아직 안 쓴 필수 인원.
 // 누르면 오른쪽 패널에 필수 작성 명단과 쓰기 버튼이 나온다.
+// 링크를 누르면 패널을 닫는다: Next가 이전 화면 상태를 보존해서, 저장 후 돌아왔을 때 열린 채로 남기 때문이다.
 
 type Props = { required: RequiredTarget[]; writingOpen: boolean };
 
@@ -66,6 +67,7 @@ export function RequiredWritingMenu({ required, writingOpen }: Props) {
                 {writingOpen && (
                   <Link
                     href={`/write?to=${t.targetId}`}
+                    onClick={() => setOpen(false)}
                     className={
                       t.written
                         ? "rounded-md px-3 py-2.5 text-sm text-frost/80 underline-offset-4 hover:underline"
@@ -81,6 +83,7 @@ export function RequiredWritingMenu({ required, writingOpen }: Props) {
         )}
         <Link
           href="/me"
+          onClick={() => setOpen(false)}
           className="mt-6 inline-block py-2.5 text-sm text-frost/80 underline underline-offset-4 hover:text-snow"
         >
           내가 쓴 문구 보기

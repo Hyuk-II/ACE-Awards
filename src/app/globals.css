@@ -79,8 +79,30 @@
   animation: star-twinkle 2.4s ease-in-out infinite;
 }
 
+/* 메인 트리: 선물상자·별을 누르면 이름표가 그 자리에서 차례로 튀어나온다.
+   --dx, --dy = 상자에서 이름표 자리까지 거리, --delay = 순서 */
+@keyframes name-pop {
+  0% {
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.2);
+    opacity: 0;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+}
+
+.name-pop {
+  transform: translate(-50%, -50%);
+  animation: name-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) var(--delay) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .stamp-in,
+  .name-pop,
   .tree-star {
     animation: none;
   }

@@ -1,13 +1,20 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useState } from "react";
+import { nameWithoutGroupSuffix } from "@/lib/memberDisplayName";
+import { estimateTagWidth, layoutNameBurst } from "@/lib/nameBurstLayout";
 import type { RosterGroup } from "@/lib/participantQueries";
-import { ChristmasTree3D } from "./ChristmasTree3D";
-import { SideDrawer } from "./SideDrawer";
+import {
+  isRequiredAllWritten,
+  isTourComplete,
+  toursStorageKey,
+  treeFillForWrittenCount,
+} from "@/lib/treeEasterEggs";
+import { GiftNameBurst } from "./spiralTree/GiftNameBurst";
+import { SpiralParticleTree, type BurstOrigin } from "./spiralTree/SpiralParticleTree";
 
-// 메인 화면: 3D 트리의 장식 하나가 국 하나, 맨 위 별이 군바리.
-// 장식이나 아래 국 버튼을 누르면 오른쪽 패널에 그 국 명단과 쓰기 버튼이 나온다.
+// 메인 화면: 나선 입자 트리 아래 선물상자 하나가 국 하나, 맨 위 별이 군바리.
+// 상자나 별을 누르면 그 자리에서 이름표가 튀어나오고, 이름을 누르면 작성 화면으로 간다.
 
 type Props = {
   groups: RosterGroup[];
@@ -18,102 +25,81 @@ type Props = {
 
 export function RosterTree({ groups, starGroup, viewerId, writingOpen }: Props) {
   const all = starGroup ? [starGroup, ...groups] : groups;
-  const [selectedId, setSelectedId] = useState<number | null>(null);
-  const [open, setOpen] = useState(false);
-  const selected = all.find((g) => g.id === selectedId) ?? null;
+  const [opened, setOpened] = useState<{ id: number; origin: BurstOrigin } | null>(null);
+  const [tourComplete, setTourComplete] = useState(false);
+  const openedGroup = opened ? (all.find((g) => g.id === opened.id) ?? null) : null;
 
-  const select = useCallback((id: number) => {
-    setSelectedId(id);
-    setOpen(true);
-  }, []);
-  const close = useCallback(() => setOpen(false), []);
+  // 국 순례 이스터에그: 열어본 국(군바리 제외)을 브라우저에 모은다
+  const groupIdsKey = groups.map((g) => g.id).join(",");
+  const select = useCallback(
+    (id: number | null, origin: BurstOrigin | null) => {
+      // 같은 것을 다시 누르거나 빈 곳을 누르면 닫는다
+      setOpened((cur) => (id === null || !origin || cur?.id === id ? null : { id, origin }));
+      if (id === null) return;
+      const groupIds = groupIdsKey.split(",").map(Number);
+      if (!groupIds.includes(id)) return;
+      try {
+        const key = toursStorageKey(viewerId);
+        const seen = new Set<number>(JSON.parse(localStorage.getItem(key) ?? "[]"));
+        seen.add(id);
+        localStorage.setItem(key, JSON.stringify([...seen]));
+        if (isTourComplete(seen, groupIds)) setTourComplete(true);
+      } catch {}
+    },
+    [groupIdsKey, viewerId],
+  );
+  const close = useCallback(() => setOpened(null), []);
+
+  // 튀어나온 이름표 자리: 선물상자 이름표 아래로 줄을 쌓고, 넘치는 만큼 트리 아래 공간을 늘린다
+  const burst =
+    opened && openedGroup
+      ? (() => {
+          const widths = openedGroup.members.map((m) =>
+            m.id === viewerId
+              ? estimateTagWidth("나", false)
+              : estimateTagWidth(nameWithoutGroupSuffix(m.name), m.written),
+          );
+          const { spots, bottom } = layoutNameBurst({
+            widths,
+            centerX: opened.origin.width / 2,
+            top: opened.origin.rowsTop,
+            width: opened.origin.width,
+          });
+          return { widths, spots, extra: Math.max(0, bottom + 12 - opened.origin.height) };
+        })()
+      : null;
+
+  // 이스터에그: 보는 사람이 쓴 수와 필수 작성 상태 (받은 수는 쓰지 않는다)
+  const everyone = all.flatMap((g) => g.members);
+  const writtenCount = everyone.filter((m) => m.written).length;
+  const requiredDone = isRequiredAllWritten(everyone.filter((m) => m.required));
 
   return (
-    <>
-      <ChristmasTree3D
-        ornaments={groups.map((g) => ({ id: g.id, label: g.name }))}
-        star={starGroup ? { id: starGroup.id, label: starGroup.name } : null}
-        selectedId={open ? selectedId : null}
-        onSelect={select}
-        paused={open}
-      />
-
-      <nav
-        aria-label="국 고르기"
-        className="mx-auto mt-4 flex max-w-xl flex-wrap justify-center gap-2"
-      >
-        {all.map((g) => (
-          <button
-            key={g.id}
-            type="button"
-            onClick={() => select(g.id)}
-            aria-label={`${g.name} 명단`}
-            className={`flex items-center gap-1.5 rounded-full border px-4 py-2.5 text-sm font-semibold ${
-              open && selectedId === g.id
-                ? "border-gilt bg-gilt text-pine"
-                : "border-fir-line text-frost hover:border-gilt hover:text-snow"
-            }`}
-          >
-            {g === starGroup && (
-              <svg viewBox="0 0 100 100" className="size-3.5" aria-hidden>
-                <polygon
-                  points="50,4 61,37 96,37 68,58 78,92 50,72 22,92 32,58 4,37 39,37"
-                  fill="currentColor"
-                />
-              </svg>
-            )}
-            {g.name}
-          </button>
-        ))}
-      </nav>
-
-      <SideDrawer
-        open={open && selected !== null}
-        onClose={close}
-        label={selected ? `${selected.name} 명단` : "명단"}
-        title={
-          selected && (
-            <p className="font-serif text-2xl font-extrabold text-snow">
-              {selected.name}
-              <span className="ml-2 font-sans text-base font-normal text-frost/70">
-                {selected.members.length}명
-              </span>
-            </p>
-          )
-        }
-      >
-        {selected && (
-          <ul className="mt-2 divide-y divide-fir-line">
-            {selected.members.map((m) => (
-              <li key={m.id} className="flex items-center gap-3 py-2">
-                <span className="min-w-0 flex-1">
-                  <span className="font-serif text-lg font-extrabold text-snow">{m.name}</span>
-                  {m.required && (
-                    <span className="ml-2 text-xs font-semibold text-gilt">꼭 써야 할 사람</span>
-                  )}
-                  {m.written && <span className="ml-2 text-xs text-frost/60">작성함</span>}
-                </span>
-                {m.id === viewerId ? (
-                  <span className="py-2.5 text-sm text-frost/50">나</span>
-                ) : (
-                  writingOpen && (
-                    <Link
-                      href={`/write?to=${m.id}`}
-                      className={
-                        m.written
-                          ? "rounded-md px-3 py-2.5 text-sm text-frost/80 underline-offset-4 hover:underline"
-                          : "rounded-md border border-gilt px-4 py-2.5 text-sm font-semibold text-gilt hover:bg-gilt hover:text-pine"
-                      }
-                    >
-                      {m.written ? "고치기" : "쓰기"}
-                    </Link>
-                  )
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </SideDrawer>
-    </>
+    <SpiralParticleTree
+      gifts={groups.map((g) => ({ id: g.id, label: g.name }))}
+      star={starGroup ? { id: starGroup.id, label: starGroup.name } : null}
+      selectedId={opened?.id ?? null}
+      onSelect={select}
+      fill={treeFillForWrittenCount(writtenCount)}
+      writtenCount={writtenCount}
+      requiredDone={requiredDone}
+      // 국 순례 색 물결은 이름표를 닫은 뒤에
+      tourComplete={tourComplete && opened === null}
+      viewerId={viewerId}
+      extraBottom={burst?.extra ?? 0}
+    >
+      {opened && openedGroup && burst && (
+        <GiftNameBurst
+          key={opened.id}
+          group={openedGroup}
+          origin={opened.origin}
+          widths={burst.widths}
+          spots={burst.spots}
+          viewerId={viewerId}
+          writingOpen={writingOpen}
+          onClose={close}
+        />
+      )}
+    </SpiralParticleTree>
   );
 }

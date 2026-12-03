@@ -1,20 +1,17 @@
 import Image from "next/image";
-import Link from "next/link";
 import { Suspense } from "react";
 import { logout } from "@/app/actions/authActions";
+import { HeaderLogoLink } from "./HeaderLogoLink";
 import { RequiredWritingMenuLoader } from "./RequiredWritingMenuLoader";
 
 export function SiteHeader() {
   return (
     <header className="flex items-center justify-between gap-2 py-5">
-      <Link
-        href="/members"
-        className="-my-1.5 flex shrink-0 items-center gap-2.5 py-1.5 font-serif font-extrabold text-gilt"
-      >
+      <HeaderLogoLink className="-my-1.5 flex shrink-0 items-center gap-2.5 py-1.5 font-serif font-extrabold text-gilt">
         <Image src="/ace-logo-mark.png" alt="" width={480} height={372} className="h-7 w-auto" />
         <span className="text-2xl tracking-[0.18em]">ACE</span>
         <span className="hidden text-base tracking-[0.12em] sm:inline">Awards</span>
-      </Link>
+      </HeaderLogoLink>
       <div className="flex items-center gap-3">
         <Suspense fallback={null}>
           <RequiredWritingMenuLoader />

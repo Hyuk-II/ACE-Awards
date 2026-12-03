@@ -97,3 +97,26 @@ export async function listEntriesForExport(): Promise<ExportRow[]> {
     join groups g on g.id = t.group_id
     order by g.sort_order, g.id, t.name, e.award_title, e.reason`;
 }
+
+export type EasterEggLogRow = {
+  memberId: number;
+  name: string;
+  /** 운영진이면 null */
+  groupName: string | null;
+  egg: string;
+  count: number;
+  firstAt: Date;
+  lastAt: Date;
+};
+
+/** 사람별·이스터에그별 발견 횟수와 처음·마지막 시각 */
+export async function listEasterEggLog(): Promise<EasterEggLogRow[]> {
+  return sql<EasterEggLogRow[]>`
+    select m.id as "memberId", m.name, g.name as "groupName", ev.egg,
+           count(*)::int as count, min(ev.created_at) as "firstAt", max(ev.created_at) as "lastAt"
+    from easter_egg_events ev
+    join members m on m.id = ev.member_id
+    left join groups g on g.id = m.group_id
+    group by m.id, m.name, g.name, g.sort_order, ev.egg
+    order by max(ev.created_at) desc`;
+}

@@ -41,6 +41,15 @@ create table if not exists entries (
   check (writer_id <> target_id)
 );
 
+-- 메인 트리 이스터에그를 누가 언제 발견했는지 (DECISIONS.md 2026-12-03). 문구 내용과는 관계없다
+create table if not exists easter_egg_events (
+  id          bigserial primary key,
+  member_id   int  not null references members(id) on delete cascade,
+  egg         text not null,                 -- src/lib/treeEasterEggs.ts의 EASTER_EGGS 키
+  created_at  timestamptz not null default now()
+);
+create index if not exists easter_egg_events_member_idx on easter_egg_events (member_id);
+
 -- 단일 행 설정
 create table if not exists settings (
   id             int primary key default 1 check (id = 1),
@@ -59,13 +68,14 @@ alter table members     enable row level security;
 alter table assignments enable row level security;
 alter table entries     enable row level security;
 alter table settings    enable row level security;
+alter table easter_egg_events enable row level security;
 
 -- Supabase는 public 테이블에 anon·authenticated 권한을 자동으로 모두 준다.
 -- TRUNCATE는 RLS로 막히지 않으므로 권한 자체를 회수한다. 로컬 Postgres에는 이 역할이 없어 건너뛴다.
 do $$
 begin
   if exists (select 1 from pg_roles where rolname = 'anon') then
-    revoke all on groups, members, assignments, entries, settings from anon, authenticated;
+    revoke all on groups, members, assignments, entries, settings, easter_egg_events from anon, authenticated;
     revoke all on all sequences in schema public from anon, authenticated;
   end if;
 end $$;
