@@ -33,7 +33,7 @@ async function AdminRoster() {
   return (
     <div className="lg:grid lg:grid-cols-2 lg:gap-14">
       <section className="mt-8">
-        <h1 className="font-serif text-2xl font-extrabold text-snow md:text-3xl">
+        <h1 className="font-serif text-2xl font-extrabold text-paper md:text-3xl">
           그룹과 명단{" "}
           <span className="font-sans text-base font-normal text-frost/70">{members.length}명</span>
         </h1>
@@ -46,9 +46,9 @@ async function AdminRoster() {
           {groups.map((g) => {
             const list = membersByGroup.get(g.id) ?? [];
             return (
-              <li key={g.id} className="rounded-lg bg-fir px-4 py-4">
+              <li key={g.id} className="rounded-lg bg-dusk px-4 py-4">
                 <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                  <h2 className="font-semibold text-snow">
+                  <h2 className="font-semibold text-paper">
                     {g.name}{" "}
                     <span className="text-sm font-normal text-frost/70">{g.memberCount}명</span>
                   </h2>
@@ -94,7 +94,7 @@ async function AdminRoster() {
         </div>
 
         <section className="mt-10">
-          <h2 className="font-semibold text-snow">
+          <h2 className="font-semibold text-paper">
             운영진 <span className="text-sm font-normal text-frost/70">{staff.length}명</span>
           </h2>
           <p className="mt-1 text-sm text-frost/70">
@@ -105,10 +105,10 @@ async function AdminRoster() {
           {staff.length === 0 ? (
             <p className="mt-3 text-sm text-frost/60">아직 없습니다.</p>
           ) : (
-            <ul className="mt-3 divide-y divide-fir-line">
+            <ul className="mt-3 divide-y divide-dusk-line">
               {staff.map((s) => (
                 <li key={s.id} className="flex items-center justify-between gap-3 py-1">
-                  <span className="text-sm text-snow">
+                  <span className="text-sm text-paper">
                     {s.name}
                     <span className="ml-2 text-xs text-frost/60">
                       {s.canWrite ? "작성 가능" : "작성 안 함"}
@@ -130,7 +130,7 @@ async function AdminRoster() {
 
       <div>
         <section className="mt-12 lg:mt-8">
-          <h2 className="text-lg font-semibold text-snow">명단 일괄 등록</h2>
+          <h2 className="text-lg font-semibold text-paper">명단 일괄 등록</h2>
           <p className="mb-4 mt-1 text-sm text-frost/70">
             이미 있는 이름은 건너뜁니다. 로그인할 때 여기 쓴 이름 그대로 입력해야 합니다.
           </p>
@@ -142,7 +142,7 @@ async function AdminRoster() {
         </section>
 
         <section className="mt-12">
-          <h2 className="text-lg font-semibold text-snow">비밀번호 한 번에 정하기</h2>
+          <h2 className="text-lg font-semibold text-paper">비밀번호 한 번에 정하기</h2>
           <p className="mb-4 mt-1 text-sm text-frost/70">
             학번처럼 사람마다 다른 비밀번호를 줄마다 &quot;이름 비밀번호&quot;로 붙여넣습니다.
             운영진도 됩니다. 명단에 없는 이름이 하나라도 있으면 아무것도 바꾸지 않습니다.
@@ -151,7 +151,7 @@ async function AdminRoster() {
         </section>
 
         <section className="mt-12">
-          <h2 className="text-lg font-semibold text-snow">비밀번호 초기화</h2>
+          <h2 className="text-lg font-semibold text-paper">비밀번호 초기화</h2>
           <p className="mb-4 mt-1 text-sm text-frost/70">
             원래 비밀번호는 아무도 볼 수 없습니다. 잊어버린 사람에게 새 번호를 정해 알려 주세요.
           </p>

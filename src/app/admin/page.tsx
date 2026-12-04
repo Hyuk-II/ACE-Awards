@@ -53,7 +53,7 @@ async function AdminProgress() {
     <div className="lg:grid lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-14">
       <div>
         <section className="mt-8">
-          <h1 className="font-serif text-2xl font-extrabold text-snow md:text-3xl">진행 현황</h1>
+          <h1 className="font-serif text-2xl font-extrabold text-paper md:text-3xl">진행 현황</h1>
           <p className="mt-4 font-serif text-5xl font-extrabold text-gilt">
             {percent(requiredDone, requiredTotal)}
             <span className="ml-1 text-2xl">%</span>
@@ -69,7 +69,7 @@ async function AdminProgress() {
         </section>
 
         <section className="mt-10">
-          <h2 className="text-lg font-semibold text-snow">그룹별 완료율</h2>
+          <h2 className="text-lg font-semibold text-paper">그룹별 완료율</h2>
           <ul className="mt-3 space-y-3">
             {groups.map(([groupName, list]) => {
               const total = list.reduce((s, m) => s + m.requiredCount, 0);
@@ -78,12 +78,12 @@ async function AdminProgress() {
               return (
                 <li key={groupName}>
                   <div className="flex items-baseline justify-between gap-3 text-sm">
-                    <span className="text-snow">{groupName}</span>
+                    <span className="text-paper">{groupName}</span>
                     <span className="shrink-0 text-frost/80">
                       {done}/{total} · {p}%
                     </span>
                   </div>
-                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-fir">
+                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-dusk">
                     <div className="h-full bg-gilt" style={{ width: `${p}%` }} />
                   </div>
                 </li>
@@ -92,8 +92,8 @@ async function AdminProgress() {
           </ul>
         </section>
 
-        <section className="mt-10 rounded-lg bg-fir px-5 py-5">
-          <h2 className="text-lg font-semibold text-snow">작성 기간</h2>
+        <section className="mt-10 rounded-lg bg-dusk px-5 py-5">
+          <h2 className="text-lg font-semibold text-paper">작성 기간</h2>
           <p className="mt-1 text-sm text-frost/80">
             {settings.writingOpen
               ? "지금 열려 있습니다. 닫으면 참여자가 쓰거나 고칠 수 없습니다."
@@ -110,8 +110,8 @@ async function AdminProgress() {
           </form>
         </section>
 
-        <section className="mt-6 rounded-lg bg-fir px-5 py-5">
-          <h2 className="text-lg font-semibold text-snow">랜덤 배정</h2>
+        <section className="mt-6 rounded-lg bg-dusk px-5 py-5">
+          <h2 className="text-lg font-semibold text-paper">랜덤 배정</h2>
           <p className="mb-4 mt-1 text-sm text-frost/80">
             {settings.currentRound === 0
               ? "아직 배정하지 않았습니다. 명단과 그룹별 인원 수(k)를 확인한 뒤 실행하세요."
@@ -120,8 +120,8 @@ async function AdminProgress() {
           <AssignmentRunForm currentRound={settings.currentRound} entryCount={entryCount} />
         </section>
 
-        <section className="mt-6 rounded-lg bg-fir px-5 py-5">
-          <h2 className="text-lg font-semibold text-snow">내보내기</h2>
+        <section className="mt-6 rounded-lg bg-dusk px-5 py-5">
+          <h2 className="text-lg font-semibold text-paper">내보내기</h2>
           <p className="mb-4 mt-1 text-sm text-frost/80">
             받는 사람, 상 이름, 이유만 담깁니다. 누가 썼는지는 들어가지 않습니다.
           </p>
@@ -132,20 +132,20 @@ async function AdminProgress() {
       </div>
 
       <section className="mt-12 lg:mt-8">
-        <h2 className="text-lg font-semibold text-snow">사람별 현황</h2>
+        <h2 className="text-lg font-semibold text-paper">사람별 현황</h2>
         <p className="mt-1 text-sm text-frost/60">
           쓴 개수와 받은 개수만 보입니다. 누가 누구에게 썼는지는 알 수 없습니다.
         </p>
         {groups.map(([groupName, list]) => (
           <div key={groupName} className="mt-6">
-            <div className="flex items-baseline justify-between gap-3 border-b border-fir-line pb-1.5 text-xs text-frost/60">
+            <div className="flex items-baseline justify-between gap-3 border-b border-dusk-line pb-1.5 text-xs text-frost/60">
               <h3 className="text-sm font-semibold text-gilt-soft">{groupName}</h3>
               <span className="flex shrink-0 gap-3">
                 <span className="w-14 text-right">필수</span>
                 <span className="w-14 text-right">받음</span>
               </span>
             </div>
-            <ul className="divide-y divide-fir-line/60">
+            <ul className="divide-y divide-dusk-line/60">
               {list.map((m) => (
                 <MemberProgressRow key={m.id} member={m} />
               ))}
@@ -159,9 +159,9 @@ async function AdminProgress() {
 
 function SummaryStat({ label, value, alert }: { label: string; value: number; alert?: boolean }) {
   return (
-    <div className="rounded-md bg-fir px-2 py-3">
+    <div className="rounded-md bg-dusk px-2 py-3">
       <dd
-        className={`font-serif text-2xl font-extrabold ${alert ? "text-[#f0a49d]" : "text-snow"}`}
+        className={`font-serif text-2xl font-extrabold ${alert ? "text-[#f0a49d]" : "text-paper"}`}
       >
         {value}
       </dd>
@@ -179,14 +179,14 @@ function MemberProgressRow({ member: m }: { member: MemberProgress }) {
   return (
     <li className="flex items-center gap-3 py-2.5">
       <div className="min-w-0 flex-1">
-        <p className="truncate text-snow">
+        <p className="truncate text-paper">
           {m.name}
           {m.isAdmin && <span className="ml-1.5 text-xs text-gilt">관리자</span>}
         </p>
         {notes.length > 0 && <p className="text-xs text-frost/60">{notes.join(" · ")}</p>}
       </div>
       <span
-        className={`w-14 shrink-0 text-right text-sm tabular-nums ${requiredComplete ? "text-frost/60" : "font-semibold text-snow"}`}
+        className={`w-14 shrink-0 text-right text-sm tabular-nums ${requiredComplete ? "text-frost/60" : "font-semibold text-paper"}`}
       >
         {m.requiredDone}/{m.requiredCount}
       </span>

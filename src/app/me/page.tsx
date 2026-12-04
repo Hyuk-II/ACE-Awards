@@ -38,7 +38,7 @@ async function MyAwards({ searchParams }: Pick<PageProps<"/me">, "searchParams">
 
   return (
     <>
-      <h1 className="mt-4 font-serif text-3xl font-extrabold leading-snug text-snow md:text-4xl">
+      <h1 className="mt-4 font-serif text-3xl font-extrabold leading-snug text-paper md:text-4xl">
         {me.name} 님,
         <br />
         누구에게 어떤 상을 줄까요
@@ -65,7 +65,7 @@ async function MyAwards({ searchParams }: Pick<PageProps<"/me">, "searchParams">
           {me.isAdmin && (
             <Link
               href="/admin"
-              className="self-start rounded-md border border-gilt px-4 py-2.5 text-sm font-semibold text-gilt hover:bg-gilt hover:text-pine"
+              className="self-start rounded-md border border-gilt px-4 py-2.5 text-sm font-semibold text-gilt hover:bg-gilt hover:text-night"
             >
               관리자 화면
             </Link>
@@ -83,7 +83,7 @@ async function MyAwards({ searchParams }: Pick<PageProps<"/me">, "searchParams">
         <div>
           <section className="mt-10">
             <div className="flex items-baseline justify-between gap-3">
-              <h2 className="text-lg font-semibold text-snow">꼭 써야 할 사람</h2>
+              <h2 className="text-lg font-semibold text-paper">꼭 써야 할 사람</h2>
               <p className="shrink-0 text-sm text-frost/80">
                 {required.length}명 중 {doneCount}명 작성
               </p>
@@ -92,12 +92,12 @@ async function MyAwards({ searchParams }: Pick<PageProps<"/me">, "searchParams">
             {required.length === 0 ? (
               <p className="mt-4 text-sm text-frost/70">아직 배정이 없습니다.</p>
             ) : (
-              <ul className="mt-4 divide-y divide-fir-line border-y border-fir-line">
+              <ul className="mt-4 divide-y divide-dusk-line border-y border-dusk-line">
                 {required.map((t) => (
                   <li key={t.targetId} className="flex items-center gap-4 py-3.5">
                     <SealMark stamped={t.written} animate={t.targetId === savedTargetId} />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-serif text-lg font-extrabold text-snow">
+                      <p className="truncate font-serif text-lg font-extrabold text-paper">
                         {t.name}
                       </p>
                       <p className="text-xs text-frost/60">
@@ -110,7 +110,7 @@ async function MyAwards({ searchParams }: Pick<PageProps<"/me">, "searchParams">
                         className={
                           t.written
                             ? "rounded-md px-3 py-2.5 text-sm text-frost/80 underline-offset-4 hover:underline"
-                            : "rounded-md bg-gilt px-5 py-2.5 text-sm font-semibold text-pine hover:bg-gilt-soft"
+                            : "rounded-md bg-gilt px-5 py-2.5 text-sm font-semibold text-night hover:bg-gilt-soft"
                         }
                       >
                         {t.written ? "고치기" : "쓰기"}
@@ -123,11 +123,11 @@ async function MyAwards({ searchParams }: Pick<PageProps<"/me">, "searchParams">
           </section>
 
           {open && (
-            <section className="mt-10 rounded-lg bg-fir px-5 py-5">
-              <h2 className="text-lg font-semibold text-snow">더 주고 싶은 사람이 있나요?</h2>
+            <section className="mt-10 rounded-lg bg-dusk px-5 py-5">
+              <h2 className="text-lg font-semibold text-paper">더 주고 싶은 사람이 있나요?</h2>
               <Link
                 href="/members"
-                className="mt-4 inline-block rounded-md border border-gilt px-4 py-2.5 text-sm font-semibold text-gilt hover:bg-gilt hover:text-pine"
+                className="mt-4 inline-block rounded-md border border-gilt px-4 py-2.5 text-sm font-semibold text-gilt hover:bg-gilt hover:text-night"
               >
                 전체 명단 보기
               </Link>
@@ -136,7 +136,7 @@ async function MyAwards({ searchParams }: Pick<PageProps<"/me">, "searchParams">
         </div>
 
         <section className="mt-12 lg:mt-10">
-          <h2 className="text-lg font-semibold text-snow">내가 쓴 문구 {entries.length}개</h2>
+          <h2 className="text-lg font-semibold text-paper">내가 쓴 문구 {entries.length}개</h2>
           {entries.length === 0 ? (
             <p className="mt-3 text-sm text-frost/70">아직 쓴 문구가 없습니다.</p>
           ) : (

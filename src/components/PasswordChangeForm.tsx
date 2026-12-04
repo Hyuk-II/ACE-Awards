@@ -5,7 +5,7 @@ import { useActionState } from "react";
 import { changePassword } from "@/app/actions/authActions";
 
 const inputClass =
-  "w-full rounded-md border border-fir-line bg-pine px-4 py-3 text-base text-snow focus:border-gilt focus:outline-none";
+  "w-full rounded-md border border-dusk-line bg-night px-4 py-3 text-base text-paper focus:border-gilt focus:outline-none";
 
 export function PasswordChangeForm() {
   const [state, action, pending] = useActionState(changePassword, undefined);
@@ -52,7 +52,7 @@ export function PasswordChangeForm() {
         <button
           type="submit"
           disabled={pending}
-          className="flex-1 rounded-md bg-gilt py-3 font-semibold text-pine hover:bg-gilt-soft disabled:opacity-60 sm:flex-none sm:px-10"
+          className="flex-1 rounded-md bg-gilt py-3 font-semibold text-night hover:bg-gilt-soft disabled:opacity-60 sm:flex-none sm:px-10"
         >
           {pending ? "바꾸는 중" : "비밀번호 바꾸기"}
         </button>

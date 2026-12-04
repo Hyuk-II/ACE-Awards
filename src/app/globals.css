@@ -1,23 +1,24 @@
 @import "tailwindcss";
 
 @theme {
-  --color-pine: #0f2a24; /* 솔밤: 페이지 배경 */
-  --color-fir: #1c4036; /* 전나무: 어두운 면 */
-  --color-fir-line: #2c5a4c; /* 전나무 위 구분선 */
+  --color-night: #0a1024; /* 밤하늘: 페이지 배경 */
+  --color-dusk: #17213b; /* 땅거미: 어두운 면 */
+  --color-dusk-line: #2c3b5e; /* 땅거미 위 구분선 */
   --color-gilt: #c8a04b; /* 금박: 로고, 주요 버튼 */
   --color-gilt-soft: #e2c98a;
   --color-seal: #b42a22; /* 직인: 작성 완료 */
-  --color-snow: #f6f7f3; /* 눈종이: 밝은 면 */
+  --color-paper: #f6f5ef; /* 상장 종이: 밝은 면 */
   --color-ink: #2b2722; /* 먹: 밝은 면 위 글자 */
-  --color-frost: #c9d6d0; /* 어두운 배경 위 본문 */
+  --color-frost: #cdd6e6; /* 어두운 배경 위 본문 */
 
   --font-serif: var(--font-myeongjo), "Nanum Myeongjo", serif;
   --font-sans: var(--font-plex), "IBM Plex Sans KR", system-ui, sans-serif;
 }
 
 @layer base {
+  /* 배경은 사이트 전체 검은색 (메인은 그 위에 3차원 별 공간) */
   html {
-    background: var(--color-pine);
+    background-color: #000;
     color: var(--color-frost);
     -webkit-text-size-adjust: 100%;
   }
@@ -36,7 +37,7 @@
 
 /* 내가 쓴 문구, 작성 폼이 놓이는 밝은 면 */
 .award-card {
-  background: var(--color-snow);
+  background: var(--color-paper);
   color: var(--color-ink);
   border-top: 3px solid var(--color-gilt);
   box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.6);
@@ -62,25 +63,8 @@
   animation: stamp-in 520ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
 }
 
-/* 전체 명단 트리 맨 위 별: 은은하게 반짝인다 */
-@keyframes star-twinkle {
-  0%,
-  100% {
-    filter: drop-shadow(0 0 4px rgb(226 201 138 / 0.55));
-    transform: scale(1);
-  }
-  50% {
-    filter: drop-shadow(0 0 14px rgb(255 240 190 / 0.95));
-    transform: scale(1.07);
-  }
-}
-
-.tree-star {
-  animation: star-twinkle 2.4s ease-in-out infinite;
-}
-
-/* 메인 트리: 선물상자·별을 누르면 이름표가 그 자리에서 차례로 튀어나온다.
-   --dx, --dy = 상자에서 이름표 자리까지 거리, --delay = 순서 */
+/* 메인 밤하늘: 별자리를 누르면 확대된 뒤 별 자리에 이름표가 차례로 나타난다.
+   --dx, --dy = 나타나기 시작하는 자리까지 거리(별자리는 0), --delay = 순서 */
 @keyframes name-pop {
   0% {
     transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.2);
@@ -100,10 +84,43 @@
   animation: name-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) var(--delay) both;
 }
 
+/* 메인 밤하늘: 군바리 띠를 누르면 비행기가 지나가며 이름표를 떨어뜨린다.
+   --dx, --dy = 떨어뜨린 자리까지 거리, --sway = 흔들리는 폭, --delay = 떨어뜨리는 시각 */
+@keyframes name-drop {
+  0% {
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.35);
+    opacity: 0;
+  }
+  10% {
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 8px)) scale(1);
+    opacity: 1;
+  }
+  38% {
+    transform: translate(calc(-50% + var(--dx) * 0.7 + var(--sway)), calc(-50% + var(--dy) * 0.62))
+      rotate(8deg);
+  }
+  66% {
+    transform: translate(calc(-50% + var(--dx) * 0.35 - var(--sway)), calc(-50% + var(--dy) * 0.28))
+      rotate(-6deg);
+  }
+  88% {
+    transform: translate(-50%, calc(-50% + 4px)) rotate(2deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.name-drop {
+  transform: translate(-50%, -50%);
+  animation: name-drop 2.1s cubic-bezier(0.3, 0.05, 0.45, 1) var(--delay) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .stamp-in,
   .name-pop,
-  .tree-star {
+  .name-drop {
     animation: none;
   }
 }

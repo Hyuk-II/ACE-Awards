@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { listEasterEggLog, requireAdmin, type EasterEggLogRow } from "@/lib/adminQueries";
-import { EASTER_EGGS, type EasterEggKind } from "@/lib/treeEasterEggs";
+import { EASTER_EGGS, type EasterEggKind } from "@/lib/starSpaceEasterEggs";
 
 // 관리자: 사람별 이스터에그 발견 기록 (DECISIONS.md 2026-12-03)
 
@@ -62,12 +62,12 @@ async function EasterEggLog() {
   return (
     <>
       <section className="mt-8">
-        <h1 className="font-serif text-2xl font-extrabold text-snow md:text-3xl">이스터에그</h1>
-        <p className="mt-1 text-sm text-frost/80">메인 트리에서 누가 무엇을 발견했는지</p>
-        <dl className="mt-5 grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
+        <h1 className="font-serif text-2xl font-extrabold text-paper md:text-3xl">이스터에그</h1>
+        <p className="mt-1 text-sm text-frost/80">메인 별 공간에서 누가 무엇을 발견했는지</p>
+        <dl className="mt-5 grid grid-cols-2 gap-2 text-center">
           {EGG_KINDS.map((egg) => (
-            <div key={egg} className="rounded-md bg-fir px-2 py-3">
-              <dd className="font-serif text-2xl font-extrabold text-snow">
+            <div key={egg} className="rounded-md bg-dusk px-2 py-3">
+              <dd className="font-serif text-2xl font-extrabold text-paper">
                 {rows.filter((r) => r.egg === egg).length}
                 <span className="ml-0.5 text-sm font-normal text-frost/70">명</span>
               </dd>
@@ -78,15 +78,15 @@ async function EasterEggLog() {
       </section>
 
       <section className="mt-10">
-        <h2 className="text-lg font-semibold text-snow">사람별 기록</h2>
+        <h2 className="text-lg font-semibold text-paper">사람별 기록</h2>
         {people.length === 0 ? (
           <p className="mt-3 text-sm text-frost/60">아직 아무도 발견하지 않았습니다.</p>
         ) : (
-          <ul className="mt-3 divide-y divide-fir-line/60 border-t border-fir-line">
+          <ul className="mt-3 divide-y divide-dusk-line/60 border-t border-dusk-line">
             {people.map((p) => (
               <li key={p.memberId} className="py-3">
                 <div className="flex items-baseline justify-between gap-3">
-                  <p className="min-w-0 truncate text-snow">
+                  <p className="min-w-0 truncate text-paper">
                     {p.name}
                     <span className="ml-1.5 text-xs text-frost/60">{p.groupName ?? "운영진"}</span>
                   </p>

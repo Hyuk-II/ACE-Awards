@@ -23,8 +23,8 @@
 - `/admin/roster`: 그룹 추가, 그룹별 k(배정 안 함·2·3), 명단 일괄 등록(`src/lib/rosterLineParser.ts`), 개인 비밀번호 초기화
 - `/password`: 참여자 비밀번호 변경. 바꾸기 전까지 `/me`에 권장 안내
 - `/admin/roster`의 "비밀번호 한 번에 정하기": "이름 비밀번호" 줄을 붙여넣어 학번 등으로 일괄 설정 (운영진 포함, 모르는 이름이 하나라도 있으면 아무것도 안 바꿈)
-- `/members` (로그인 후 메인): three.js로 그린 나선형 입자 트리(`src/components/spiralTree/`, 점 배치는 `src/lib/spiralTreeParticles.ts`)가 계속 돈다. 트리 아래 3D 선물상자 하나가 국, 맨 위 별이 군바리(`src/lib/treeStarGroup.ts`, k=0이라 서로 필수 배정 없음). 상자·별·이름표를 누르면 그 자리에서 국원 이름표가 튀어나와 상자 아래로 깔리고(`GiftNameBurst`, 배치 `src/lib/nameBurstLayout.ts`), 이름을 누르면 작성 화면. 이름 뒤 "(기획)" 같은 동명이인 구분은 떼고 보인다. 동작 줄이기 설정이면 멈춤
-- 트리 이스터에그 (`src/lib/treeEasterEggs.ts`): 내가 쓴 수만큼 밝아짐(8개면 꽉 참), 필수 완료 축하, 별 7번 연타 불꽃(별 한 번 누르면 0.45초 뒤 이름표), 국 순례(5개 국을 다 열어보면 색 물결), 내 빛 걸기(쓴 문구마다 트리에 빛, 새로 쓰면 날아와 걸림), 새벽 접속(한국 0~5시 달·별똥별), ACE 로고(키보드 A·C·E 또는 헤더 로고 5번), 마지막 날(한국 12/18 금색 트리). 받은 문구 수는 쓰지 않는다. 안내 문구 없음. 발견하면 `easter_egg_events`에 기록하고 `/admin/eggs`에서 사람별로 본다
+- `/members` (로그인 후 메인): three.js로 그린 검은 3차원 별 공간(`src/components/starSpace/StarSpace.tsx`, 별 배치 `src/lib/starSpaceParticles.ts`). 화면 전체에 고정(`fixed`)되어 헤더 뒤까지 깔리고, 색 없는 별(폰 5,000 ~ 넓은 화면 14,000개)이 카메라 쪽으로 천천히 흘러온다. 마우스·손가락을 따라 카메라가 움직여 시차가 생긴다. 국은 무작위 자리(`src/lib/skyAnchorScatter.ts`)의 십자 빛 별 + 천문도 주석("기획", `src/lib/skyGroupLabel.ts`), 둘레에 국원 수만큼 작은 별이 돈다. 군바리 그룹은 화면에서만 "국방부"이고 아래에 "???"만 붙은 초록 별(DB 이름은 `src/lib/treeStarGroup.ts`의 군바리 그대로, k=0). 국 별을 누르면 카메라가 날아가 국 별이 국장 별이 되고 둘레를 돌던 작은 별이 그 자리에서 날아가 별자리가 된 뒤 별마다 아래에 이름 글씨(`NameTagBurst`, `.name-pop`, 카드 없음, 꼭 쓸 사람은 금색). 국장은 별자리 허브 자리(`src/lib/groupConstellation.ts`)의 가장 큰 별. 국장은 `groups.leader_id`, `npm run leader:set -- <이름>`으로 정한다. 이름을 누르면 작성 화면, 위 가운데 "국 ✕"·빈 곳·Esc로 닫는다. 캔버스가 340px보다 좁으면 이름 글씨를 작게, 이름 뒤 "(기획)" 같은 동명이인 구분은 떼고 보인다
+- 이스터에그 두 개 (`src/lib/starSpaceEasterEggs.ts`): 초록 별(국방부)을 누르면 군용 수송기(`militaryPlane.ts`)가 지나가며 이름표를 떨어뜨림(`.name-drop`), 헤더 ACE 로고를 누르면 별 전부가 로고로 모임. 안내 문구 없음. 발견하면 `easter_egg_events`에 기록하고 `/admin/eggs`에서 사람별로 본다
 - 헤더의 "꼭 쓸 사람"(로그아웃 왼쪽): 안 쓴 필수 인원을 빨간 점 숫자로, 누르면 필수 명단 패널 (`RequiredWritingMenu`). `/me`는 "내가 쓴 문구"(고치기·지우기)
 - 관리자 조회 함수는 `src/lib/adminQueries.ts`에만 둔다
 
@@ -54,9 +54,10 @@ npm run db:seed-sample     # 샘플 명단 46명, 비밀번호 1234, 작성 열�
 npm run assign             # 모든 그룹에 랜덤 배정 (새 회차, 재배정 경고 없음)
 npm run staff:create -- <이름> <비밀번호>          # 운영진 관리자(회장단) 만들기
 npm run admin:create -- <이름> <그룹> <비밀번호>   # 국에 속한 참여자 겸 관리자 만들기
+npm run leader:set -- <이름> [<이름> ...]           # 국장 정하기 (그 사람이 속한 국, groups.leader_id 칸이 없으면 만듦)
 ```
 
-- `db:reset`, `db:seed-sample`, `assign`은 배포 DB를 바꾼다. 실행 전에 사용자에게 확인한다.
+- `db:reset`, `db:seed-sample`, `assign`, `leader:set`은 배포 DB를 바꾼다. 실행 전에 사용자에게 확인한다.
 - 새 컴퓨터에서는 `.env.local`을 직접 만든다 (git에 없음). `DATABASE_URL`은 Supabase Connect > Direct > Transaction pooler 문자열 + `?sslmode=require`.
 - 로컬 Postgres로 따로 시험하려면 `.env.local`의 `DATABASE_URL`을 `postgres://<user>@localhost:5432/ace_dev`로 바꾼다.
 - 배포: Vercel(함수 리전 `icn1`), 환경변수 `DATABASE_URL`, `SESSION_SECRET`, `CRON_SECRET`. Cron이 하루 한 번 `/api/keep-alive`를 불러 Supabase 일시 중지를 막는다 (`vercel.json`).
@@ -69,7 +70,7 @@ npm run admin:create -- <이름> <그룹> <비밀번호>   # 국에 속한 참�
 
 - 세션(cookies)이나 searchParams를 읽는 컴포넌트는 `<Suspense>` 안에 둔다. 밖에서 읽으면 `cacheComponents` 때문에 빌드 오류가 난다.
 - 익명성: 참여자 화면의 조회 함수(`src/lib/participantQueries.ts`)는 "내가 쓴 것"과 "나에게 배정된 것"만 돌려준다. 남이 나에게 쓴 문구를 돌려주는 함수를 만들지 않는다. 관리자 화면에서도 내용과 작성자를 같이 보여주지 않는다 (개요 문서 7번).
-- 디자인 토큰은 `src/app/globals.css`의 `@theme`에 있다 (솔밤·전나무·금박·직인·눈종이·먹). 밝은 카드 면은 `.award-card` 클래스. 배경에 눈이 내린다(`SnowfallBackground`, 동작 줄이기 설정이면 멈춤). 메인의 입자 트리는 계속 돈다(마우스를 올리면 멈춤, 이스터에그 동작 포함). 그 외에 움직이는 것은 튀어나오는 이름표(`.name-pop`)와 저장 직후 직인(`.stamp-in`)뿐이다. 학생회 로고는 `public/ace-logo-mark.png`(금색 기호). 참여자 화면에는 설명 문장을 두지 않는다.
+- 디자인 토큰은 `src/app/globals.css`의 `@theme`에 있다 (night·dusk·dusk-line·paper·frost, 금박 gilt, 직인 seal). 배경은 사이트 전체 검은색. 밝은 카드 면은 `.award-card` 클래스. 움직이는 것은 메인 별 공간(동작 줄이기 설정이면 멈춤), 별 자리에 나타나는 이름표(`.name-pop`), 수송기에서 떨어지는 이름표(`.name-drop`), 저장 직후 직인(`.stamp-in`)뿐이다. 학생회 로고는 `public/ace-logo-mark.png`(금색 기호). 참여자 화면에는 설명 문장을 두지 않는다. `/members`의 헤더·안내문은 별 공간 위에 놓이도록 `relative z-10`, 국 별은 `data-sky-top` 표시 아래에 놓인다.
 - 상장 자체(양식, 발행 문구, 날짜, 인쇄)는 만들지 않는다. 시스템은 상 이름과 이유만 모으고, 상장은 관리자가 CSV를 받아 직접 출력한다 (DECISIONS.md).
 - 화면은 폰(320px)부터 모니터(1920px)까지 모두 지원한다. 1024px(`lg`) 이상에서는 로그인과 내 상장 화면이 두 칸이 된다. 화면을 바꾸면 320, 390, 768, 1024, 1440 폭에서 가로 스크롤, 잘린 글자, 40px 미만 터치 영역이 없는지 확인한다.
 - 커밋 메시지는 한국어 한 줄 요약. 브랜치는 main.

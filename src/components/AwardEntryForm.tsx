@@ -97,7 +97,7 @@ export function AwardEntryForm({ fixedTarget, candidates = [], initial }: Props)
         <button
           type="submit"
           disabled={pending}
-          className="flex-1 rounded-md bg-gilt py-3 font-semibold text-pine hover:bg-gilt-soft disabled:opacity-60 sm:flex-none sm:px-10"
+          className="flex-1 rounded-md bg-gilt py-3 font-semibold text-night hover:bg-gilt-soft disabled:opacity-60 sm:flex-none sm:px-10"
         >
           {pending ? "저장하는 중" : "저장"}
         </button>

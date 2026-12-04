@@ -6,7 +6,7 @@ import { RequiredWritingMenuLoader } from "./RequiredWritingMenuLoader";
 
 export function SiteHeader() {
   return (
-    <header className="flex items-center justify-between gap-2 py-5">
+    <header className="relative z-10 flex items-center justify-between gap-2 py-5">
       <HeaderLogoLink className="-my-1.5 flex shrink-0 items-center gap-2.5 py-1.5 font-serif font-extrabold text-gilt">
         <Image src="/ace-logo-mark.png" alt="" width={480} height={372} className="h-7 w-auto" />
         <span className="text-2xl tracking-[0.18em]">ACE</span>

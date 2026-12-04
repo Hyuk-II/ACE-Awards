@@ -50,7 +50,7 @@ async function WriteAward({ searchParams }: Pick<PageProps<"/write">, "searchPar
     return (
       <>
         {preview}
-        <h1 className="mb-6 mt-4 font-serif text-2xl font-extrabold text-snow md:text-3xl">
+        <h1 className="mb-6 mt-4 font-serif text-2xl font-extrabold text-paper md:text-3xl">
           더 주고 싶은 사람에게
         </h1>
         <AwardEntryForm candidates={candidates} />
@@ -65,7 +65,7 @@ async function WriteAward({ searchParams }: Pick<PageProps<"/write">, "searchPar
   return (
     <>
       {preview}
-      <h1 className="mb-6 mt-4 font-serif text-2xl font-extrabold text-snow md:text-3xl">
+      <h1 className="mb-6 mt-4 font-serif text-2xl font-extrabold text-paper md:text-3xl">
         {existing ? "쓴 문구 고치기" : `${target.name} 님에게 줄 상`}
       </h1>
       <AwardEntryForm

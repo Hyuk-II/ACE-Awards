@@ -38,19 +38,19 @@ export function SideDrawer({ open, onClose, title, label, children }: Props) {
         role="dialog"
         aria-modal="true"
         aria-label={label}
-        className={`absolute inset-y-0 right-0 flex w-[min(88vw,26rem)] flex-col border-l border-gilt/40 bg-pine transition-[translate,box-shadow] duration-300 ease-out motion-reduce:transition-none ${
+        className={`absolute inset-y-0 right-0 flex w-[min(88vw,26rem)] flex-col border-l border-gilt/40 bg-night transition-[translate,box-shadow] duration-300 ease-out motion-reduce:transition-none ${
           open
             ? "translate-x-0 shadow-[-18px_0_40px_-12px_rgb(0_0_0/0.7)]"
             : "translate-x-full shadow-none"
         }`}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-fir-line px-5 pb-4 pt-5">
+        <div className="flex items-start justify-between gap-3 border-b border-dusk-line px-5 pb-4 pt-5">
           <div className="min-w-0">{title}</div>
           <button
             ref={closeRef}
             type="button"
             onClick={onClose}
-            className="-mr-2 -mt-1 shrink-0 rounded-md px-3 py-2.5 text-sm text-frost/80 hover:text-snow"
+            className="-mr-2 -mt-1 shrink-0 rounded-md px-3 py-2.5 text-sm text-frost/80 hover:text-paper"
           >
             닫기
           </button>

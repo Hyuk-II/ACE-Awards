@@ -18,6 +18,9 @@ create table if not exists members (
   staff_can_write   boolean not null default false   -- 운영진 중 문구를 쓸 수 있는 사람 (받지는 않음)
 );
 
+-- 국장: 메인 별 공간에서 국을 열면 별자리 가운데 강조된다 (DECISIONS.md 2026-12-03, npm run leader:set)
+alter table groups add column if not exists leader_id int references members(id) on delete set null;
+
 -- 필수 작성 배정. round가 바뀌면 이전 배정은 기록으로만 남는다.
 create table if not exists assignments (
   round      int not null,
@@ -45,7 +48,7 @@ create table if not exists entries (
 create table if not exists easter_egg_events (
   id          bigserial primary key,
   member_id   int  not null references members(id) on delete cascade,
-  egg         text not null,                 -- src/lib/treeEasterEggs.ts의 EASTER_EGGS 키
+  egg         text not null,                 -- src/lib/starSpaceEasterEggs.ts의 EASTER_EGGS 키
   created_at  timestamptz not null default now()
 );
 create index if not exists easter_egg_events_member_idx on easter_egg_events (member_id);

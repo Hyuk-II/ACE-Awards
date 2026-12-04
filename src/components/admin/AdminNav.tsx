@@ -10,7 +10,7 @@ const LINKS = [
 /** 관리자 화면 상단 탭. current는 지금 화면의 주소 */
 export function AdminNav({ current }: { current: "/admin" | "/admin/roster" | "/admin/eggs" }) {
   return (
-    <nav className="-mx-1 flex flex-wrap gap-1 border-b border-fir-line pb-2">
+    <nav className="-mx-1 flex flex-wrap gap-1 border-b border-dusk-line pb-2">
       {LINKS.map((l) => (
         <Link
           key={l.href}
@@ -18,8 +18,8 @@ export function AdminNav({ current }: { current: "/admin" | "/admin/roster" | "/
           aria-current={l.href === current ? "page" : undefined}
           className={
             l.href === current
-              ? "rounded-md bg-fir px-3 py-2.5 text-sm font-semibold text-snow"
-              : "rounded-md px-3 py-2.5 text-sm text-frost/70 hover:text-snow"
+              ? "rounded-md bg-dusk px-3 py-2.5 text-sm font-semibold text-paper"
+              : "rounded-md px-3 py-2.5 text-sm text-frost/70 hover:text-paper"
           }
         >
           {l.label}

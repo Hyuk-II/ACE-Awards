@@ -112,7 +112,7 @@ export async function listOtherMembers(selfId: number) {
 export type RosterGroup = {
   id: number;
   name: string;
-  members: { id: number; name: string; required: boolean; written: boolean }[];
+  members: { id: number; name: string; required: boolean; written: boolean; isLeader: boolean }[];
 };
 
 /** 전체 명단(운영진 제외)을 국별로. required·written은 보는 사람 기준(내 배정, 내가 썼는지)이다 */
@@ -125,9 +125,11 @@ export async function listRosterForViewer(viewerId: number): Promise<RosterGroup
       name: string;
       required: boolean;
       written: boolean;
+      isLeader: boolean;
     }[]
   >`
     select g.id as "groupId", g.name as "groupName", m.id, m.name,
+           coalesce(g.leader_id = m.id, false) as "isLeader",
            exists (select 1 from assignments a join settings s on s.id = 1 and a.round = s.current_round
                    where a.writer_id = ${viewerId} and a.target_id = m.id) as required,
            exists (select 1 from entries e where e.writer_id = ${viewerId} and e.target_id = m.id) as written
@@ -136,6 +138,12 @@ export async function listRosterForViewer(viewerId: number): Promise<RosterGroup
   return [...Map.groupBy(rows, (r) => r.groupId)].map(([id, list]) => ({
     id,
     name: list[0].groupName,
-    members: list.map(({ id, name, required, written }) => ({ id, name, required, written })),
+    members: list.map(({ id, name, required, written, isLeader }) => ({
+      id,
+      name,
+      required,
+      written,
+      isLeader,
+    })),
   }));
 }

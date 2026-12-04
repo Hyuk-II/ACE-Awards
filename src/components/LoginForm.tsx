@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { login } from "@/app/actions/authActions";
 
 const inputClass =
-  "w-full rounded-md border border-fir-line bg-pine px-4 py-3 text-base text-snow placeholder:text-frost/40 focus:border-gilt focus:outline-none";
+  "w-full rounded-md border border-dusk-line bg-night px-4 py-3 text-base text-paper placeholder:text-frost/40 focus:border-gilt focus:outline-none";
 
 export function LoginForm() {
   const [state, action, pending] = useActionState(login, undefined);
@@ -38,7 +38,7 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-md bg-gilt py-3 font-semibold text-pine transition-colors hover:bg-gilt-soft disabled:opacity-60"
+        className="w-full rounded-md bg-gilt py-3 font-semibold text-night transition-colors hover:bg-gilt-soft disabled:opacity-60"
       >
         {pending ? "확인하는 중" : "들어가기"}
       </button>
