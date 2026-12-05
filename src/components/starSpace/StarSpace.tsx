@@ -6,8 +6,9 @@ import { recordEasterEgg } from "@/app/actions/easterEggActions";
 import { COMPACT_TAG_BELOW_PX, fitConstellation } from "@/lib/constellationLayout";
 import { groupConstellation } from "@/lib/groupConstellation";
 import type { RosterGroup } from "@/lib/participantQueries";
+import { RING_LAYOUT_MIN_W, ringSkyAnchors } from "@/lib/skyAnchorRing";
 import { scatterSkyAnchors } from "@/lib/skyAnchorScatter";
-import { skyGroupLabel } from "@/lib/skyGroupLabel";
+import { BESIDE_BELT_LABEL, skyGroupLabel } from "@/lib/skyGroupLabel";
 import { LOGO_TAP_EVENT } from "@/lib/starSpaceEasterEggs";
 import { buildStarSpace, SPACE_DEPTH } from "@/lib/starSpaceParticles";
 import { seededRandom } from "@/lib/seededRandom";
@@ -18,7 +19,8 @@ import { ANCHOR_VERTEX, ORBIT_VERTEX, SPACE_VERTEX, STAR_FRAGMENT } from "./star
 
 // 메인 화면: 검은 3차원 별 공간. 화면 전체(헤더 뒤까지)에 색 없는 별이 퍼져 있고 천천히 카메라 쪽으로 흘러온다.
 // 마우스(폰은 손가락)를 움직이면 카메라가 따라 움직여 가까운 별은 많이, 먼 별은 조금 움직인다.
-// 국은 무작위 자리의 십자 빛 별 + 천문도 주석("기획"), 국방부(군바리)는 글씨 없는 초록 별.
+// 국은 십자 빛 별 + 천문도 주석("기획"), 국방부(군바리)는 초록 별. 컴퓨터 화면은 초록 별을 가운데 두고 국 별을 원 위에,
+// 폰·태블릿은 무작위 자리에 둔다.
 // 국 별 둘레에는 국원 수만큼 작은 별이 돈다. 국방부 초록 별 아래에는 "???".
 // 국 별을 누르면 카메라가 그 별로 날아가 국 별이 국장 별이 되고, 둘레를 돌던 작은 별이 그 자리에서 날아가
 // 별자리가 되며 별 자리에 이름표가 뜬다: onSelect(id, 이름표 자리). 빈 곳을 누르면 onSelect(null).
@@ -53,8 +55,14 @@ const BELT_INDEX = 5;
 const FOV = 60;
 const DRIFT_SPEED = 0.5; // 별이 흘러오는 속도 (초당 월드 단위)
 // 포인터 끝까지 갔을 때 카메라 이동 (가로는 화면 비율을 곱한다: 폰에서 국 별이 화면 밖으로 밀리지 않게)
-const PARALLAX_MOVE = { x: 0.6, y: 0.35 };
-const PARALLAX_TURN = { x: 0.03, y: 0.04 }; // 포인터 끝까지 갔을 때 카메라 회전 (라디안)
+const PARALLAX_MOVE = { x: 0.3, y: 0.18 };
+const PARALLAX_TURN = { x: 0.015, y: 0.02 }; // 포인터 끝까지 갔을 때 카메라 회전 (라디안)
+/** 마우스가 국 별에서 이 거리(px) 안이면 카메라를 멈춘다: 누르려는 별이 움직이지 않게 */
+const HOVER_HOLD_RADIUS = 90;
+/** 넓은 화면에서 국 별을 흩는 영역의 가로 (화면 높이 × 2, 600px 이상 1000px 이하) */
+const SCATTER_MAX_W = 1000;
+/** 국 별을 흩는 영역의 최대 세로 (px) */
+const SCATTER_MAX_H = 720;
 /** 국 별에 날아갔을 때 남기는 거리 */
 const FLY_DIST = 3;
 const FLY_SECONDS = 1.0;
@@ -72,7 +80,7 @@ const MORPH_HOLD = 5;
 const MORPH_OUT = 1.6;
 /** 누른 것으로 보는 손가락 이동 한계 (px) */
 const TAP_SLOP = 10;
-const PICK_RADIUS = 36;
+const PICK_RADIUS = 44;
 
 const easeInOut = (x: number) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
 
@@ -335,10 +343,30 @@ export function StarSpace({ groups, belt, selectedId, onSelect, children, viewer
       overlayCamera.bottom = -h;
       overlayCamera.updateProjectionMatrix();
       topInset = readTopInset();
-      const spots = scatterSkyAnchors(
-        anchorGi.map((gi) => gi !== BELT_INDEX),
-        { width: w, top: topInset, bottom: h - 16 },
+      // 넓은 화면에서는 가운데 영역에만 흩는다 (가장자리까지 퍼지면 멀어서 누르기 힘들다)
+      const areaW = Math.min(w, Math.max(600, h * 2), SCATTER_MAX_W);
+      const inset = Math.min(48, (h - topInset) * 0.06);
+      const top = topInset + inset / 2;
+      const bottom = h - 16 - inset;
+      // 세로도 SCATTER_MAX_H보다 길면 가운데만 쓴다
+      const cut = Math.max(0, bottom - top - SCATTER_MAX_H) / 2;
+      // 무작위 배치에서 기획은 초록 별(???) 옆에 둔다
+      const besideSlot = anchorGi.findIndex(
+        (gi) => gi !== BELT_INDEX && skyGroupLabel(groupOf(gi).name, false) === BESIDE_BELT_LABEL,
       );
+      const beltSlot = anchorGi.indexOf(BELT_INDEX);
+      const withLabel = anchorGi.map((gi) => gi !== BELT_INDEX);
+      const area = { left: (w - areaW) / 2, width: areaW, top: top + cut, bottom: bottom - cut };
+      // 컴퓨터 화면: ???를 가운데, 국 별을 원 위에. 폰·태블릿: 무작위 배치
+      const spots =
+        w >= RING_LAYOUT_MIN_W && beltSlot >= 0
+          ? ringSkyAnchors(withLabel, area)
+          : scatterSkyAnchors(
+              withLabel,
+              area,
+              undefined,
+              besideSlot >= 0 && beltSlot >= 0 ? { a: besideSlot, b: beltSlot } : undefined,
+            );
       labelSide = spots.map((s) => s.side);
       spots.forEach((s, i) => {
         const ndcX = (s.x / w) * 2 - 1;
@@ -435,10 +463,10 @@ export function StarSpace({ groups, belt, selectedId, onSelect, children, viewer
     let touchRelease = false;
     let down: { x: number; y: number; t: number } | null = null;
     const pickVec = new THREE.Vector3();
-    function pick(x: number, y: number): number | null {
+    function pick(x: number, y: number, radius = PICK_RADIUS): number | null {
       if (selectedRef.current !== null || morphAt0 >= 0) return null;
       let best: number | null = null;
-      let bestD = PICK_RADIUS;
+      let bestD = radius;
       for (const gi of anchorGi) {
         const s = toPx(anchorWorld(gi, pickVec));
         const d = Math.hypot(s.x - x, s.y - y);
@@ -455,19 +483,24 @@ export function StarSpace({ groups, belt, selectedId, onSelect, children, viewer
     };
     const onMove = (ev: PointerEvent) => {
       const { x, y, w, h } = local(ev);
-      pointer.x = (x / w) * 2 - 1;
-      pointer.y = 1 - (y / h) * 2;
-      touchRelease = false;
       if (ev.pointerType === "mouse") {
         const id = pick(x, y);
         canvas.style.cursor = id !== null ? "pointer" : "default";
         hoverIdRef.current = id;
+        // 국 별 가까이에서는 카메라를 멈춰 별이 커서 아래에 그대로 있게 한다
+        if (pick(x, y, HOVER_HOLD_RADIUS) !== null) return;
+      } else if (down && Math.hypot(x - down.x, y - down.y) <= TAP_SLOP) {
+        // 손가락: 짧게 누르는 동안은 카메라가 움직이지 않는다 (끌 때만 따라간다)
+        return;
       }
+      pointer.x = (x / w) * 2 - 1;
+      pointer.y = 1 - (y / h) * 2;
+      touchRelease = false;
     };
     const onDown = (ev: PointerEvent) => {
       const { x, y } = local(ev);
       down = { x, y, t: performance.now() };
-      onMove(ev);
+      if (ev.pointerType === "mouse") onMove(ev);
     };
     const onUp = (ev: PointerEvent) => {
       const d = down;

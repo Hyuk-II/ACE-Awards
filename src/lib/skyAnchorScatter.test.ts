@@ -38,3 +38,38 @@ describe("scatterSkyAnchors", () => {
     expect(scatterSkyAnchors(labels, area)).toEqual(scatterSkyAnchors(labels, area));
   });
 });
+
+describe("scatterSkyAnchors 가운데 영역", () => {
+  it("left를 주면 별과 주석이 left~left+width 안에만 놓인다", () => {
+    const spots = scatterSkyAnchors([true, true, true, true, true, false], {
+      left: 300,
+      width: 1000,
+      top: 80,
+      bottom: 880,
+    });
+    for (const s of spots) {
+      expect(s.x).toBeGreaterThanOrEqual(300);
+      expect(s.x).toBeLessThanOrEqual(1300);
+    }
+  });
+});
+
+describe("scatterSkyAnchors near", () => {
+  it.each([
+    [320, 640],
+    [390, 844],
+    [768, 1024],
+    [1100, 720],
+    [522, 260],
+  ])("%ipx×%ipx: 별 0이 국방부(5) 옆에 놓인다", (w, h) => {
+    const spots = scatterSkyAnchors(labels, { width: w, top: 60, bottom: h - 16 }, 2027, {
+      a: 0,
+      b: 5,
+    });
+    expect(spots).toHaveLength(6);
+    const dx = Math.abs(spots[0].x - spots[5].x);
+    const dy = Math.abs(spots[0].y - spots[5].y);
+    expect(dy).toBeLessThanOrEqual(50);
+    expect(dx).toBeLessThanOrEqual(220 * 1.6);
+  });
+});

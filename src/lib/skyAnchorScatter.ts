@@ -26,37 +26,59 @@ const hit = (a: Rect, b: Rect) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a
 
 /**
  * withLabel[i]가 true면 옆에 주석이 붙는 국 별, false면 아래에 "???"만 붙는 별(국방부).
- * 영역은 가로 0~width, 세로 top~bottom.
+ * 영역은 가로 left~left+width, 세로 top~bottom.
+ * near가 있으면 별 near.a를 별 near.b의 옆(가로로 최소 거리 ~ 최소 거리 × 1.6, 세로 ±50px)에 둔다.
  */
 export function scatterSkyAnchors(
   withLabel: boolean[],
-  area: { width: number; top: number; bottom: number },
+  area: { left?: number; width: number; top: number; bottom: number },
   seed = 2027,
+  near?: { a: number; b: number },
 ): AnchorSpot[] {
-  const { width, top, bottom } = area;
+  const { left = 0, width, top, bottom } = area;
   const height = Math.max(bottom - top, 1);
   let minDist = Math.min(Math.max(Math.min(width, height) * 0.26, 80), 220);
+  // 옆에 둘 별은 기준 별 바로 다음에 놓는다
+  const order = withLabel.map((_, i) => i);
+  if (near && near.a !== near.b && near.a in withLabel && near.b in withLabel) {
+    order.splice(order.indexOf(near.a), 1);
+    order.splice(order.indexOf(near.b) + 1, 0, near.a);
+  }
   for (let attempt = 0; attempt < 12; attempt++) {
     const rnd = seededRandom(seed + attempt * 101);
-    const spots: AnchorSpot[] = [];
+    const spots: (AnchorSpot | undefined)[] = [];
+    const placedSpots: AnchorSpot[] = [];
     const rects: Rect[] = [];
     let ok = true;
-    for (const label of withLabel) {
+    for (const i of order) {
+      const label = withLabel[i];
+      const anchor = near && i === near.a ? spots[near.b] : undefined;
       let placed = false;
       for (let tries = 0; tries < 300 && !placed; tries++) {
-        const x = 30 + rnd() * (width - 60);
-        const y = top + 26 + rnd() * (height - 52);
-        const side: AnchorSpot["side"] = x < width / 2 ? "right" : "left";
+        let x: number;
+        let y: number;
+        if (anchor) {
+          const dx = minDist + rnd() * minDist * 0.6;
+          x = anchor.x + (rnd() < 0.5 ? -dx : dx);
+          y = anchor.y + (rnd() * 2 - 1) * 50;
+          if (y < top + 26 || y > bottom - 26) continue;
+        } else {
+          x = left + 30 + rnd() * (width - 60);
+          y = top + 26 + rnd() * (height - 52);
+        }
+        const side: AnchorSpot["side"] = x < left + width / 2 ? "right" : "left";
         const box: Rect = label
           ? side === "right"
             ? { l: x - 22, r: x - 22 + ANCHOR_LABEL_W, t: y - 22, b: y + 22 }
             : { l: x + 22 - ANCHOR_LABEL_W, r: x + 22, t: y - 22, b: y + 22 }
           : { l: x - STAR_BOX / 2, r: x + STAR_BOX / 2, t: y - 28, b: y + BELT_BELOW };
-        if (box.l < 2 || box.r > width - 2 || box.b > bottom) continue;
-        if (spots.some((s) => Math.hypot(s.x - x, s.y - y) < minDist)) continue;
+        if (box.l < left + 2 || box.r > left + width - 2 || box.b > bottom) continue;
+        if (placedSpots.some((s) => Math.hypot(s.x - x, s.y - y) < minDist)) continue;
         if (rects.some((r) => hit(r, { l: box.l - 6, r: box.r + 6, t: box.t - 6, b: box.b + 6 })))
           continue;
-        spots.push({ x, y, depth: 6.5 + rnd() * 3.5, side });
+        const spot = { x, y, depth: 6.5 + rnd() * 3.5, side };
+        spots[i] = spot;
+        placedSpots.push(spot);
         rects.push(box);
         placed = true;
       }
@@ -65,12 +87,12 @@ export function scatterSkyAnchors(
         break;
       }
     }
-    if (ok) return spots;
+    if (ok) return spots as AnchorSpot[];
     minDist *= 0.88;
   }
   // 아주 좁은 화면: 세로로 고르게
   return withLabel.map((_, i) => ({
-    x: width * (i % 2 ? 0.66 : 0.34),
+    x: left + width * (i % 2 ? 0.66 : 0.34),
     y: top + ((i + 0.5) / withLabel.length) * height,
     depth: 8,
     side: i % 2 ? "left" : "right",

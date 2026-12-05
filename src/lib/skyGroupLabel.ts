@@ -7,3 +7,6 @@ export function skyGroupLabel(name: string, isBelt: boolean) {
   if (isBelt) return BELT_SKY_LABEL;
   return name.length > 1 && name.endsWith("국") ? name.slice(0, -1) : name;
 }
+
+/** 메인 화면에서 국방부 초록 별 바로 옆에 두는 국 (사용자 지정, DECISIONS.md 2026-12-05) */
+export const BESIDE_BELT_LABEL = "기획";
