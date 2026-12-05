@@ -86,14 +86,18 @@ export type ExportRow = {
   groupName: string;
   awardTitle: string;
   reason: string;
+  /** 작성자 이름 (관리자만 받는 CSV에만 넣는다. 참여자 화면에는 절대 내보내지 않는다) */
+  writerName: string;
 };
 
-/** CSV 내보내기용: 대상자와 문구만. 작성자, 필수/자유 구분, 작성 시각은 넣지 않는다. */
+/** CSV 내보내기용: 대상자, 문구, 작성자. 필수/자유 구분과 작성 시각은 넣지 않는다. */
 export async function listEntriesForExport(): Promise<ExportRow[]> {
   return sql<ExportRow[]>`
-    select t.name as "targetName", g.name as "groupName", e.award_title as "awardTitle", e.reason
+    select t.name as "targetName", g.name as "groupName", e.award_title as "awardTitle", e.reason,
+           w.name as "writerName"
     from entries e
     join members t on t.id = e.target_id
+    join members w on w.id = e.writer_id
     join groups g on g.id = t.group_id
     order by g.sort_order, g.id, t.name, e.award_title, e.reason`;
 }

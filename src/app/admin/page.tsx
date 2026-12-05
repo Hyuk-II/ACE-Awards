@@ -123,7 +123,7 @@ async function AdminProgress() {
         <section className="mt-6 rounded-lg bg-dusk px-5 py-5">
           <h2 className="text-lg font-semibold text-paper">내보내기</h2>
           <p className="mb-4 mt-1 text-sm text-frost/80">
-            받는 사람, 상 이름, 이유만 담깁니다. 누가 썼는지는 들어가지 않습니다.
+            받는 사람, 상 이름, 이유, 작성자가 담깁니다. 작성자는 이 파일에서만 볼 수 있습니다.
           </p>
           <a href="/admin/export" download className={`inline-block ${adminSecondaryButtonClass}`}>
             CSV 받기
@@ -134,7 +134,7 @@ async function AdminProgress() {
       <section className="mt-12 lg:mt-8">
         <h2 className="text-lg font-semibold text-paper">사람별 현황</h2>
         <p className="mt-1 text-sm text-frost/60">
-          쓴 개수와 받은 개수만 보입니다. 누가 누구에게 썼는지는 알 수 없습니다.
+          쓴 개수와 받은 개수입니다. 누가 누구에게 썼는지는 CSV에서 확인합니다.
         </p>
         {groups.map(([groupName, list]) => (
           <div key={groupName} className="mt-6">
