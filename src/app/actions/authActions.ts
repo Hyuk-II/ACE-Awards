@@ -10,13 +10,13 @@ export type LoginState = { error?: string; name?: string } | undefined;
 export async function login(_prev: LoginState, formData: FormData): Promise<LoginState> {
   const name = String(formData.get("name") ?? "").trim();
   const password = String(formData.get("password") ?? "");
-  if (!name || !password) return { error: "이름과 비밀번호를 모두 입력하세요.", name };
+  if (!name || !password) return { error: "이름과 비밀번호를 모두 입력하십시오.", name };
 
   const [member] = await sql<{ id: number; password_hash: string; group_id: number | null }[]>`
     select id, password_hash, group_id from members where name = ${name}`;
   if (!member || !(await bcrypt.compare(password, member.password_hash))) {
     return {
-      error: "이름이나 비밀번호가 맞지 않습니다. 명단에 등록된 이름 그대로 입력하세요.",
+      error: "이름 또는 비밀번호가 일치하지 않습니다. 명단에 등록된 이름 그대로 입력하십시오.",
       name,
     };
   }
@@ -41,15 +41,15 @@ export async function changePassword(
   const confirm = String(formData.get("confirm") ?? "");
 
   if (next.length < PASSWORD_MIN)
-    return { error: `새 비밀번호는 ${PASSWORD_MIN}자 이상이어야 합니다.` };
-  if (next !== confirm) return { error: "새 비밀번호 두 칸이 서로 다릅니다." };
+    return { error: `새 비밀번호는 ${PASSWORD_MIN}자 이상으로 입력하십시오.` };
+  if (next !== confirm) return { error: "새 비밀번호와 확인 값이 일치하지 않습니다." };
 
   const [member] = await sql<{ password_hash: string }[]>`
     select password_hash from members where id = ${memberId}`;
   if (!member || !(await bcrypt.compare(current, member.password_hash))) {
-    return { error: "지금 비밀번호가 맞지 않습니다." };
+    return { error: "현재 비밀번호가 일치하지 않습니다." };
   }
-  if (current === next) return { error: "지금 비밀번호와 다른 비밀번호를 쓰세요." };
+  if (current === next) return { error: "현재 비밀번호와 다른 비밀번호를 입력하십시오." };
 
   const hash = await bcrypt.hash(next, 10);
   await sql`update members set password_hash = ${hash}, password_changed = true where id = ${memberId}`;

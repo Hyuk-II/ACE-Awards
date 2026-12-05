@@ -41,7 +41,7 @@ async function MyAwards({ searchParams }: Pick<PageProps<"/me">, "searchParams">
       <h1 className="mt-4 font-serif text-3xl font-extrabold leading-snug text-paper md:text-4xl">
         {me.name} 님,
         <br />
-        누구에게 어떤 상을 줄까요
+        상장 문구 작성
       </h1>
 
       {previewOnly && <StaffPreviewNotice />}
@@ -49,16 +49,16 @@ async function MyAwards({ searchParams }: Pick<PageProps<"/me">, "searchParams">
       {!isStaff && (me.isAdmin || !me.passwordChanged || params.password === "changed") && (
         <div className="mt-5 flex max-w-2xl flex-col gap-3">
           {params.password === "changed" && (
-            <p className="text-sm text-gilt-soft">비밀번호를 바꿨습니다.</p>
+            <p className="text-sm text-gilt-soft">비밀번호가 변경되었습니다.</p>
           )}
           {!me.passwordChanged && (
             <p className="text-sm text-frost/80">
-              아직 처음 받은 비밀번호를 쓰고 있습니다.{" "}
+              초기 비밀번호를 사용 중입니다.{" "}
               <Link
                 href="/password"
                 className="inline-block py-2.5 font-semibold text-gilt underline underline-offset-4"
               >
-                비밀번호 바꾸기
+                비밀번호 변경
               </Link>
             </p>
           )}
@@ -75,7 +75,7 @@ async function MyAwards({ searchParams }: Pick<PageProps<"/me">, "searchParams">
 
       {!open && (
         <p className="mt-5 max-w-2xl rounded-md border border-gilt/50 px-4 py-3 text-sm text-gilt-soft">
-          작성 기간이 끝났습니다. 쓴 문구는 그대로 전달되고, 더는 고칠 수 없습니다.
+          작성이 마감되었습니다. 제출한 문구는 그대로 반영되며 수정할 수 없습니다.
         </p>
       )}
 
@@ -83,14 +83,14 @@ async function MyAwards({ searchParams }: Pick<PageProps<"/me">, "searchParams">
         <div>
           <section className="mt-10">
             <div className="flex items-baseline justify-between gap-3">
-              <h2 className="text-lg font-semibold text-paper">꼭 써야 할 사람</h2>
+              <h2 className="text-lg font-semibold text-paper">필수 작성 대상</h2>
               <p className="shrink-0 text-sm text-frost/80">
                 {required.length}명 중 {doneCount}명 작성
               </p>
             </div>
 
             {required.length === 0 ? (
-              <p className="mt-4 text-sm text-frost/70">아직 배정이 없습니다.</p>
+              <p className="mt-4 text-sm text-frost/70">배정된 필수 작성 대상이 없습니다.</p>
             ) : (
               <ul className="mt-4 divide-y divide-dusk-line border-y border-dusk-line">
                 {required.map((t) => (
@@ -101,7 +101,7 @@ async function MyAwards({ searchParams }: Pick<PageProps<"/me">, "searchParams">
                         {t.name}
                       </p>
                       <p className="text-xs text-frost/60">
-                        {t.written ? "작성 완료" : "아직 안 씀"}
+                        {t.written ? "작성 완료" : "미작성"}
                       </p>
                     </div>
                     {open && (
@@ -113,7 +113,7 @@ async function MyAwards({ searchParams }: Pick<PageProps<"/me">, "searchParams">
                             : "rounded-md bg-gilt px-5 py-2.5 text-sm font-semibold text-night hover:bg-gilt-soft"
                         }
                       >
-                        {t.written ? "고치기" : "쓰기"}
+                        {t.written ? "수정" : "작성"}
                       </Link>
                     )}
                   </li>
@@ -124,28 +124,28 @@ async function MyAwards({ searchParams }: Pick<PageProps<"/me">, "searchParams">
 
           {open && (
             <section className="mt-10 rounded-lg bg-dusk px-5 py-5">
-              <h2 className="text-lg font-semibold text-paper">더 주고 싶은 사람이 있나요?</h2>
+              <h2 className="text-lg font-semibold text-paper">추가 작성 (자유)</h2>
               <Link
                 href="/members"
                 className="mt-4 inline-block rounded-md border border-gilt px-4 py-2.5 text-sm font-semibold text-gilt hover:bg-gilt hover:text-night"
               >
-                전체 명단 보기
+                전체 명단
               </Link>
             </section>
           )}
         </div>
 
         <section className="mt-12 lg:mt-10">
-          <h2 className="text-lg font-semibold text-paper">내가 쓴 문구 {entries.length}개</h2>
+          <h2 className="text-lg font-semibold text-paper">작성한 문구 {entries.length}개</h2>
           {entries.length === 0 ? (
-            <p className="mt-3 text-sm text-frost/70">아직 쓴 문구가 없습니다.</p>
+            <p className="mt-3 text-sm text-frost/70">작성한 문구가 없습니다.</p>
           ) : (
             <ul className="mt-4 space-y-4">
               {entries.map((e) => (
                 <li key={e.id} className="award-card rounded-lg px-5 pb-3 pt-5 sm:px-6">
                   <p className="text-xs text-ink/60">
                     {e.targetName} 님께
-                    {e.kind === "required" && " (꼭 써야 할 사람)"}
+                    {e.kind === "required" && " (필수)"}
                   </p>
                   <p className="mt-1 break-words font-serif text-xl font-extrabold">
                     {e.awardTitle}
@@ -159,7 +159,7 @@ async function MyAwards({ searchParams }: Pick<PageProps<"/me">, "searchParams">
                         href={`/write?to=${e.targetId}`}
                         className="-ml-2 px-2 py-2.5 font-semibold text-ink underline underline-offset-4"
                       >
-                        고치기
+                        수정
                       </Link>
                       <form action={deleteEntry}>
                         <input type="hidden" name="entryId" value={e.id} />
@@ -167,7 +167,7 @@ async function MyAwards({ searchParams }: Pick<PageProps<"/me">, "searchParams">
                           type="submit"
                           className="px-2 py-2.5 text-seal underline-offset-4 hover:underline"
                         >
-                          지우기
+                          삭제
                         </button>
                       </form>
                     </div>

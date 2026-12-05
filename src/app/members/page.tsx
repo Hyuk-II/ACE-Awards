@@ -45,13 +45,13 @@ async function MembersTree({ searchParams }: Pick<PageProps<"/members">, "search
       )}
       {!isStaff && (
         <div className="relative z-10 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm">
-          {params.saved && <p className="py-1 text-gilt-soft">저장했습니다.</p>}
+          {params.saved && <p className="py-1 text-gilt-soft">제출되었습니다.</p>}
           {params.password === "changed" && (
-            <p className="py-1 text-gilt-soft">비밀번호를 바꿨습니다.</p>
+            <p className="py-1 text-gilt-soft">비밀번호가 변경되었습니다.</p>
           )}
           {!me.passwordChanged && (
             <Link href="/password" className="py-2.5 text-frost/80 underline underline-offset-4">
-              처음 받은 비밀번호를 바꿔 주세요
+              초기 비밀번호를 변경하십시오
             </Link>
           )}
           {me.isAdmin && (
@@ -66,7 +66,7 @@ async function MembersTree({ searchParams }: Pick<PageProps<"/members">, "search
       )}
       {!open && (
         <p className="relative z-10 mx-auto mt-2 max-w-md rounded-md border border-gilt/50 px-4 py-3 text-center text-sm text-gilt-soft">
-          작성 기간이 끝났습니다.
+          작성이 마감되었습니다.
         </p>
       )}
       <div data-sky-top aria-hidden />

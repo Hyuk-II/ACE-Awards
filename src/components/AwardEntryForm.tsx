@@ -25,7 +25,7 @@ export function AwardEntryForm({ fixedTarget, candidates = [], initial }: Props)
     <form action={action}>
       <div className="award-card space-y-6 rounded-lg px-5 py-6 sm:px-8 sm:py-8">
         <div>
-          <span className="block text-sm font-semibold text-ink/70">받는 사람</span>
+          <span className="block text-sm font-semibold text-ink/70">수상자</span>
           {fixedTarget ? (
             <>
               <input type="hidden" name="targetId" value={fixedTarget.id} />
@@ -33,7 +33,7 @@ export function AwardEntryForm({ fixedTarget, candidates = [], initial }: Props)
                 {fixedTarget.name}
                 <span className="ml-2 font-sans text-sm font-normal text-ink/60">
                   {fixedTarget.groupName}
-                  {fixedTarget.required && ", 꼭 써야 할 사람"}
+                  {fixedTarget.required && ", 필수 작성 대상"}
                 </span>
               </p>
             </>
@@ -42,11 +42,11 @@ export function AwardEntryForm({ fixedTarget, candidates = [], initial }: Props)
               name="targetId"
               required
               defaultValue=""
-              aria-label="받는 사람"
+              aria-label="수상자"
               className={`${fieldClass} mt-2 font-serif text-lg font-extrabold`}
             >
               <option value="" disabled>
-                받을 사람 고르기
+                수상자 선택
               </option>
               {[...groups].map(([groupName, members]) => (
                 <optgroup key={groupName} label={groupName}>
@@ -68,20 +68,19 @@ export function AwardEntryForm({ fixedTarget, candidates = [], initial }: Props)
             defaultValue={initial?.awardTitle}
             maxLength={40}
             required
-            placeholder="예: 새벽 단톡 응답상"
+            placeholder="OO상"
             className={`${fieldClass} mt-2 font-serif text-lg font-extrabold sm:text-xl placeholder:font-normal`}
           />
         </label>
 
         <label className="block">
-          <span className="block text-sm font-semibold text-ink/70">이유</span>
+          <span className="block text-sm font-semibold text-ink/70">수여 사유</span>
           <textarea
             name="reason"
             defaultValue={initial?.reason}
             maxLength={500}
             required
             rows={5}
-            placeholder="예: 축제 전날 밤샘키트 포장을 혼자 다 함"
             className={`${fieldClass} mt-2 resize-y font-serif text-base leading-7`}
           />
         </label>
@@ -99,7 +98,7 @@ export function AwardEntryForm({ fixedTarget, candidates = [], initial }: Props)
           disabled={pending}
           className="flex-1 rounded-md bg-gilt py-3 font-semibold text-night hover:bg-gilt-soft disabled:opacity-60 sm:flex-none sm:px-10"
         >
-          {pending ? "저장하는 중" : "저장"}
+          {pending ? "제출 중" : "제출"}
         </button>
         <Link
           href="/members"

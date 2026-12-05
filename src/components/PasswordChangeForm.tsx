@@ -12,7 +12,7 @@ export function PasswordChangeForm() {
   return (
     <form action={action} className="space-y-4">
       <label className="block">
-        <span className="mb-1.5 block text-sm text-frost">지금 비밀번호</span>
+        <span className="mb-1.5 block text-sm text-frost">현재 비밀번호</span>
         <input
           name="current"
           type="password"
@@ -33,7 +33,7 @@ export function PasswordChangeForm() {
         />
       </label>
       <label className="block">
-        <span className="mb-1.5 block text-sm text-frost">새 비밀번호 한 번 더</span>
+        <span className="mb-1.5 block text-sm text-frost">새 비밀번호 확인</span>
         <input
           name="confirm"
           type="password"
@@ -54,7 +54,7 @@ export function PasswordChangeForm() {
           disabled={pending}
           className="flex-1 rounded-md bg-gilt py-3 font-semibold text-night hover:bg-gilt-soft disabled:opacity-60 sm:flex-none sm:px-10"
         >
-          {pending ? "바꾸는 중" : "비밀번호 바꾸기"}
+          {pending ? "변경 중" : "비밀번호 변경"}
         </button>
         <Link
           href="/members"

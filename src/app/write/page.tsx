@@ -32,9 +32,9 @@ async function WriteAward({ searchParams }: Pick<PageProps<"/write">, "searchPar
   if (!(await isWritingOpen())) {
     return (
       <p className="mt-10 text-frost">
-        작성 기간이 끝났습니다.{" "}
+        작성이 마감되었습니다.{" "}
         <Link href="/me" className="text-gilt underline underline-offset-4">
-          내가 쓴 문구 보기
+          작성한 문구
         </Link>
       </p>
     );
@@ -51,7 +51,7 @@ async function WriteAward({ searchParams }: Pick<PageProps<"/write">, "searchPar
       <>
         {preview}
         <h1 className="mb-6 mt-4 font-serif text-2xl font-extrabold text-paper md:text-3xl">
-          더 주고 싶은 사람에게
+          추가 작성
         </h1>
         <AwardEntryForm candidates={candidates} />
       </>
@@ -66,7 +66,7 @@ async function WriteAward({ searchParams }: Pick<PageProps<"/write">, "searchPar
     <>
       {preview}
       <h1 className="mb-6 mt-4 font-serif text-2xl font-extrabold text-paper md:text-3xl">
-        {existing ? "쓴 문구 고치기" : `${target.name} 님에게 줄 상`}
+        {existing ? "문구 수정" : `${target.name} 상장 문구`}
       </h1>
       <AwardEntryForm
         fixedTarget={{ id: target.id, name: target.name, groupName: target.groupName, required }}

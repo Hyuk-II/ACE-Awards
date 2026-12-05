@@ -8,7 +8,7 @@ export default function PasswordChangePage() {
     <main className="mx-auto max-w-md px-5 pb-16 md:px-8">
       <SiteHeader />
       <h1 className="mb-8 mt-4 font-serif text-2xl font-extrabold text-paper md:text-3xl">
-        비밀번호 바꾸기
+        비밀번호 변경
       </h1>
       <Suspense fallback={<p className="py-10 text-frost/60">불러오는 중</p>}>
         <SignedInPasswordForm />

@@ -6,7 +6,7 @@ import type { RequiredTarget } from "@/lib/participantQueries";
 import { SealMark } from "./SealMark";
 import { SideDrawer } from "./SideDrawer";
 
-// 헤더의 "꼭 쓸 사람" 버튼. 빨간 점 안 숫자 = 아직 안 쓴 필수 인원.
+// 헤더의 "필수 작성" 버튼. 빨간 점 안 숫자 = 아직 안 쓴 필수 인원.
 // 누르면 오른쪽 패널에 필수 작성 명단과 쓰기 버튼이 나온다.
 // 링크를 누르면 패널을 닫는다: Next가 이전 화면 상태를 보존해서, 저장 후 돌아왔을 때 열린 채로 남기 때문이다.
 
@@ -22,10 +22,10 @@ export function RequiredWritingMenu({ required, writingOpen }: Props) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label={`꼭 쓸 사람${showBadge ? `, ${remaining}명 남음` : ""}`}
-        className="relative rounded-md px-2 py-2.5 text-sm font-semibold text-gilt-soft hover:text-paper"
+        aria-label={`필수 작성${showBadge ? `, ${remaining}명 미작성` : ""}`}
+        className={`relative rounded-md py-2.5 pl-2 text-sm font-semibold text-gilt-soft hover:text-paper ${showBadge ? "pr-5" : "pr-2"}`}
       >
-        꼭 쓸 사람
+        필수 작성
         {showBadge && (
           <span
             aria-hidden
@@ -39,10 +39,10 @@ export function RequiredWritingMenu({ required, writingOpen }: Props) {
       <SideDrawer
         open={open}
         onClose={() => setOpen(false)}
-        label="꼭 써야 할 사람"
+        label="필수 작성 대상"
         title={
           <>
-            <p className="font-serif text-2xl font-extrabold text-paper">꼭 써야 할 사람</p>
+            <p className="font-serif text-2xl font-extrabold text-paper">필수 작성 대상</p>
             <p className="mt-1 text-sm text-frost/80">
               {required.length}명 중 {required.length - remaining}명 작성
             </p>
@@ -50,7 +50,7 @@ export function RequiredWritingMenu({ required, writingOpen }: Props) {
         }
       >
         {required.length === 0 ? (
-          <p className="mt-5 text-sm text-frost/70">배정된 사람이 없습니다.</p>
+          <p className="mt-5 text-sm text-frost/70">배정된 필수 작성 대상이 없습니다.</p>
         ) : (
           <ul className="mt-2 divide-y divide-dusk-line">
             {required.map((t) => (
@@ -61,7 +61,7 @@ export function RequiredWritingMenu({ required, writingOpen }: Props) {
                     {t.name}
                   </span>
                   <span className="text-xs text-frost/60">
-                    {t.written ? "작성 완료" : "아직 안 씀"}
+                    {t.written ? "작성 완료" : "미작성"}
                   </span>
                 </span>
                 {writingOpen && (
@@ -74,7 +74,7 @@ export function RequiredWritingMenu({ required, writingOpen }: Props) {
                         : "rounded-md bg-gilt px-4 py-2.5 text-sm font-semibold text-night hover:bg-gilt-soft"
                     }
                   >
-                    {t.written ? "고치기" : "쓰기"}
+                    {t.written ? "수정" : "작성"}
                   </Link>
                 )}
               </li>
@@ -86,7 +86,7 @@ export function RequiredWritingMenu({ required, writingOpen }: Props) {
           onClick={() => setOpen(false)}
           className="mt-6 inline-block py-2.5 text-sm text-frost/80 underline underline-offset-4 hover:text-paper"
         >
-          내가 쓴 문구 보기
+          작성한 문구
         </Link>
       </SideDrawer>
     </>

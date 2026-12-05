@@ -22,22 +22,22 @@ export async function saveEntry(
 ): Promise<EntryFormState> {
   const me = await requireMember();
   if (!canWriteEntries(me)) {
-    return { error: "운영진 계정은 미리보기만 됩니다. 저장되지 않았습니다." };
+    return { error: "운영진 계정은 미리보기만 가능합니다. 제출되지 않았습니다." };
   }
-  if (!(await isWritingOpen())) return { error: "작성 기간이 끝났습니다. 저장되지 않았습니다." };
+  if (!(await isWritingOpen())) return { error: "작성이 마감되어 제출되지 않았습니다." };
 
   const targetId = Number(formData.get("targetId"));
   const awardTitle = String(formData.get("awardTitle") ?? "").trim();
   const reason = String(formData.get("reason") ?? "").trim();
 
-  if (!Number.isInteger(targetId) || targetId <= 0) return { error: "상을 받을 사람을 고르세요." };
-  if (targetId === me.id) return { error: "자기 자신에게는 쓸 수 없습니다." };
+  if (!Number.isInteger(targetId) || targetId <= 0) return { error: "수상자를 선택하십시오." };
+  if (targetId === me.id) return { error: "본인에게는 작성할 수 없습니다." };
   if (!(await findMember(targetId))?.groupName) return { error: "명단에 없는 사람입니다." };
-  if (!awardTitle) return { error: "상 이름을 쓰세요." };
-  if (!reason) return { error: "상을 주는 이유를 쓰세요." };
+  if (!awardTitle) return { error: "상 이름을 입력하십시오." };
+  if (!reason) return { error: "수여 사유를 입력하십시오." };
   if (awardTitle.length > TITLE_MAX)
-    return { error: `상 이름은 ${TITLE_MAX}자까지 쓸 수 있습니다.` };
-  if (reason.length > REASON_MAX) return { error: `이유는 ${REASON_MAX}자까지 쓸 수 있습니다.` };
+    return { error: `상 이름은 ${TITLE_MAX}자 이내로 입력하십시오.` };
+  if (reason.length > REASON_MAX) return { error: `수여 사유는 ${REASON_MAX}자 이내로 입력하십시오.` };
 
   const kind = (await isRequiredTarget(me.id, targetId)) ? "required" : "free";
   await sql`

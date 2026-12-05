@@ -101,7 +101,7 @@ export function NameTagBurst({
           <span>
             {name}
             {m.written && !me && (
-              <span aria-label="작성함" className="ml-0.5 text-[11px] tracking-normal">
+              <span aria-label="작성 완료" className="ml-0.5 text-[11px] tracking-normal">
                 ✓
               </span>
             )}
@@ -121,7 +121,7 @@ export function NameTagBurst({
             onClick={onClose}
             className={`${cls} hover:text-white`}
             style={style}
-            aria-label={`${m.isLeader ? "국장 " : ""}${name}${todo ? ", 꼭 써야 할 사람" : ""}${m.written ? ", 작성함, 고치기" : ", 쓰기"}`}
+            aria-label={`${m.isLeader ? "국장 " : ""}${name}${todo ? ", 필수 작성 대상" : ""}${m.written ? ", 작성 완료, 수정" : ", 작성"}`}
           >
             {label}
           </Link>

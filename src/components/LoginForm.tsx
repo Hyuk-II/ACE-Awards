@@ -40,7 +40,7 @@ export function LoginForm() {
         disabled={pending}
         className="w-full rounded-md bg-gilt py-3 font-semibold text-night transition-colors hover:bg-gilt-soft disabled:opacity-60"
       >
-        {pending ? "확인하는 중" : "들어가기"}
+        {pending ? "확인 중" : "로그인"}
       </button>
     </form>
   );

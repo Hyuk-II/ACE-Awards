@@ -25,7 +25,7 @@ export function SealMark({ stamped, animate = false }: { stamped: boolean; anima
         fontSize="13"
         fill="var(--color-seal)"
       >
-        완료
+        제출
       </text>
     </svg>
   );
