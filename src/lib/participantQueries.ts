@@ -2,6 +2,7 @@
 // 다른 사람이 나에게 쓴 문구를 돌려주는 함수는 두지 않는다.
 import "server-only";
 import { redirect } from "next/navigation";
+import { isPastClose } from "./closingTime";
 import { sql } from "./db";
 import { readSessionMemberId } from "./session";
 
@@ -60,7 +61,8 @@ export async function isWritingOpen(): Promise<boolean> {
   const [row] = await sql<
     { writing_open: boolean }[]
   >`select writing_open from settings where id = 1`;
-  return row.writing_open;
+  // 관리자가 닫지 않아도 마감 시각이 지나면 닫힌 것으로 본다
+  return row.writing_open && !isPastClose();
 }
 
 export async function listRequiredTargets(writerId: number): Promise<RequiredTarget[]> {
