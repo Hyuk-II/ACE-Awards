@@ -111,7 +111,7 @@ create table if not exists party_game (
   turn_no            int  not null default 0,
   -- 'pick': 관리자가 다음 사람을 뽑을 차례, 'roll': 뽑힌 사람이 던질 차례, 'done': 던진 결과를 보여주는 중
   phase              text not null default 'pick' check (phase in ('pick', 'roll', 'done')),
-  round_left         int[] not null default '{}',   -- 이번 바퀴에서 아직 안 던진 조 (무작위 순서)
+  round_left         int[] not null default '{}',   -- 쓰지 않음 (조 순서는 party_team.turn_order)
   current_group_id   int references groups(id) on delete set null,
   current_member_id  int references members(id) on delete set null,
   last_roll          int,
@@ -124,8 +124,10 @@ create table if not exists party_team (
   group_id      int primary key references groups(id) on delete cascade,
   position      int not null default 0,
   laps          int not null default 0,
-  finished_rank int
+  finished_rank int,
+  turn_order    int   -- 새 게임 때 무작위로 정한 던지는 순서 (1부터)
 );
+alter table party_team add column if not exists turn_order int;
 create table if not exists party_roll_log (
   id         serial primary key,
   turn_no    int not null,

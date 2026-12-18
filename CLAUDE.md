@@ -31,13 +31,13 @@
 3순위 (구현됨, 2026-12-18): 시상식 화면 (DECISIONS.md 2026-12-18)
 - 작성은 2026-12-17 00:00에 마감 (`src/lib/closingTime.ts`). 마감 후 참여자 화면(`/members`, `/me`, `/write`, `/password`)은 `/`로 보낸다 (`src/proxy.ts`). 집계 숫자는 `/results`
 - 공개 시각 2026-12-18 18:00 (`src/lib/ceremonyRevealTime.ts`, `REVEAL_MODE`로 멈춤·항상 공개도 고름). 그 전에는 `/awards...`를 `/`로 보내고, `/`에는 상 내용을 보내지 않는다
-- `/` (로그인 없이 공개): 별이 ACE 로고로 모여 머무는 화면(`CeremonySky`의 `intro`, `StarSpace`의 `logoHold`). 공개 시각이 지나야 "시상식 보기"가 나오고, 누르면 로고가 흩어져 `/awards`와 같은 별 화면이 된다. 아래에 "관리자"(`/login`)
+- `/` (로그인 없이 공개): 별이 ACE 로고로 모여 머무는 화면(`CeremonySky`의 `intro`, `StarSpace`의 `logoHold`). 공개 시각이 지나야 "시상식"가 나오고, 누르면 로고가 흩어져 `/awards`와 같은 별 화면이 된다. 아래에 "관리자"(`/login`)
 - `/awards`: 예전 메인의 3차원 별 공간(`CeremonySky`, `RosterSky`의 `onPick`). 국 별 → 이름을 누르면 상장 창이 겹쳐 뜬다(`AwardeeShowcase`). 함께 받은 상은 누르면 이름과 이유만(`OtherAwardList`)
 - `/awards/[id]`: 주소로 바로 여는 상장 화면. 상장은 `src/components/ceremony/AwardCertificate.tsx`(A4 세로 비율, 글자는 상장 폭 비례 cqw, 가운데 옅은 ACE 로고). 날짜·수여자(첨단융합대학 학생회장)·직인 이미지(`public/ceremony-seal.png`)는 `src/lib/certificateText.ts`
 - 수상 목록은 `ceremony_awards` 표. `npm run awards:import -- <CSV>`로 통째로 바꾼다 (열: 받는 사람, 그룹, 상 이름, 이유, 메인[선택: O면 상장, 아니면 상 이름만]). 조회는 `src/lib/ceremonyQueries.ts`. 실명 목록 파일은 저장소에 넣지 않는다
 
 4순위 (구현됨, 2026-12-18): 뒷풀이 주루마블 (DECISIONS.md 2026-12-18 "뒷풀이 주루마블")
-- 첫 화면에서 18시부터 "시상식 보기" 옆 "뒷풀이" → `/party` (로그인 필요, 안 했으면 `/login?next=party` 뒤 돌아옴)
+- 첫 화면에서 18시부터 "시상식" 옆 "뒷풀이" → `/party` (로그인 필요, 안 했으면 `/login?next=party` 뒤 돌아옴)
 - 관리자(`is_admin`)는 판을 띄워 진행(`PartyHostScreen`): 새 게임, 다음 사람 뽑기. 참여자는 폰 화면(`PartyPlayerScreen`)에서 자기 차례에만 주사위. 눈은 서버가 정한다(`partyActions.ts`). 화면은 1.5초마다 `/api/party/state`를 읽는다
 - 조는 국 5개. 국방부 사람은 `npm run party:team`으로 다른 국에 넣는다. 판은 9×6 26칸 3바퀴(지옥문 없음, 그림은 `PartyBoard`), 칸 문구는 `src/lib/partyBoardCells.ts`, 이동 규칙은 `src/lib/partyMove.ts`(테스트 있음)
 

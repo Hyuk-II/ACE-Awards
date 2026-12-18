@@ -52,7 +52,7 @@ async function Summary() {
           href="/"
           className="mt-6 inline-flex min-h-11 items-center rounded-full border border-gilt/60 px-6 text-sm text-gilt-soft"
         >
-          시상식 보기
+          시상식
         </Link>
       ) : (
         <p className="mt-4 text-sm text-gilt-soft">

@@ -11,6 +11,8 @@ export type PartyTeam = {
   position: number;
   laps: number;
   finishedRank: number | null;
+  /** 새 게임 때 무작위로 정한 던지는 순서 (1부터). 게임 전이면 null */
+  turnOrder: number | null;
   members: { id: number; name: string }[];
 };
 
@@ -78,9 +80,11 @@ export async function getPartyState(): Promise<PartyState> {
         position: number;
         laps: number;
         finishedRank: number | null;
+        turnOrder: number | null;
       }[]
     >`
-      select group_id as "groupId", position, laps, finished_rank as "finishedRank"
+      select group_id as "groupId", position, laps, finished_rank as "finishedRank",
+             turn_order as "turnOrder"
       from party_team`,
     listPartyTeams(),
   ]);
@@ -108,6 +112,7 @@ export async function getPartyState(): Promise<PartyState> {
         position: p?.position ?? 0,
         laps: p?.laps ?? 0,
         finishedRank: p?.finishedRank ?? null,
+        turnOrder: p?.turnOrder ?? null,
       };
     }),
   };

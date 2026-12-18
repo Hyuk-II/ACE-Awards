@@ -1,7 +1,7 @@
 "use server";
 
 // 뒷풀이 주루마블 (DECISIONS.md 2026-12-18).
-// 관리자: 새 게임, 다음 사람 뽑기(조는 한 바퀴마다 무작위 순서, 조 안에서는 덜 던진 사람 중 무작위).
+// 관리자: 새 게임(조 던지는 순서를 무작위로 정함), 다음 사람 뽑기(정한 순서대로 다음 조, 조 안에서는 덜 던진 사람 중 무작위).
 // 참여자: 자기 차례에만 주사위를 던진다. 눈은 서버가 정한다.
 import { randomInt } from "node:crypto";
 import { requireAdmin } from "@/lib/adminQueries";
@@ -25,7 +25,9 @@ export async function startPartyGame() {
   await sql.begin(async (tx) => {
     await tx`delete from party_team`;
     await tx`delete from party_roll_log`;
-    for (const t of teams) await tx`insert into party_team (group_id) values (${t.groupId})`;
+    const order = shuffle(teams);
+    for (const [i, t] of order.entries())
+      await tx`insert into party_team (group_id, turn_order) values (${t.groupId}, ${i + 1})`;
     await tx`
       update party_game set status = 'playing', turn_no = 0, phase = 'pick', round_left = '{}',
         current_group_id = null, current_member_id = null, last_roll = null, last_event = null,
@@ -44,21 +46,29 @@ export async function pickNextRoller() {
   await requireAdmin();
   const teams = await listPartyTeams();
   await sql.begin(async (tx) => {
-    const [game] = await tx<{ status: string; roundLeft: number[]; turnNo: number }[]>`
-      select status, round_left as "roundLeft", turn_no as "turnNo" from party_game where id = 1 for update`;
+    const [game] = await tx<{ status: string; turnNo: number; currentGroupId: number | null }[]>`
+      select status, turn_no as "turnNo", current_group_id as "currentGroupId"
+      from party_game where id = 1 for update`;
     if (game.status !== "playing") return;
-    const finished = new Set(
+    // 새 게임 때 정한 순서대로 지금 조 다음 조. 완주한 조는 건너뛰고, 끝까지 가면 처음으로
+    const order = await tx<{ groupId: number; turnOrder: number }[]>`
+      select group_id as "groupId", coalesce(turn_order, 0) as "turnOrder" from party_team
+      order by turn_order, group_id`;
+    const currentOrder = order.find((o) => o.groupId === game.currentGroupId)?.turnOrder ?? 0;
+    const playing = order.flatMap((o) => {
+      const t = teams.find((x) => x.groupId === o.groupId);
+      return t && t.members.length > 0 ? [{ ...t, turnOrder: o.turnOrder }] : [];
+    });
+    const unfinished = new Set(
       (
         await tx<{ groupId: number }[]>`
-          select group_id as "groupId" from party_team where finished_rank is not null`
+          select group_id as "groupId" from party_team where finished_rank is null`
       ).map((r) => r.groupId),
     );
-    const playing = teams.filter((t) => !finished.has(t.groupId) && t.members.length > 0);
-    if (playing.length === 0) return;
-    let left = game.roundLeft.filter((id) => playing.some((t) => t.groupId === id));
-    if (left.length === 0) left = shuffle(playing.map((t) => t.groupId));
-    const [groupId, ...rest] = left;
-    const team = playing.find((t) => t.groupId === groupId)!;
+    const candidates = playing.filter((t) => unfinished.has(t.groupId));
+    if (candidates.length === 0) return;
+    const team = candidates.find((t) => t.turnOrder > currentOrder) ?? candidates[0];
+    const groupId = team.groupId;
     // 조 안에서 덜 던진 사람부터
     const counts = new Map(
       (
@@ -71,7 +81,7 @@ export async function pickNextRoller() {
     const pool = team.members.filter((m) => (counts.get(m.id) ?? 0) === least);
     const member = pool[randomInt(pool.length)];
     await tx`
-      update party_game set phase = 'roll', round_left = ${rest}::int[], turn_no = ${game.turnNo + 1},
+      update party_game set phase = 'roll', turn_no = ${game.turnNo + 1},
         current_group_id = ${groupId}, current_member_id = ${member.id},
         last_roll = null, last_event = null, updated_at = now()
       where id = 1`;

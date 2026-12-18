@@ -13,7 +13,7 @@ import { AwardeeShowcase } from "./AwardeeShowcase";
 // 시상식 별 화면 (/awards): 예전 메인의 3차원 별 공간 그대로. 국 별을 누르면 별자리가 퍼지고,
 // 이름을 누르면 별 위에 그 사람의 상장이 겹쳐 뜬다. 닫으면 별자리로 돌아간다.
 // intro가 있으면 시상식 첫 화면(/): 별이 ACE 로고로 모여 있고, 공개 시각이 지나면 나오는
-// "시상식 보기"를 누르면 로고가 흩어져 같은 별 화면이 된다 (DECISIONS.md 2026-12-18).
+// "시상식"를 누르면 로고가 흩어져 같은 별 화면이 된다 (DECISIONS.md 2026-12-18).
 
 const NO_VIEWER = -1;
 
@@ -82,7 +82,7 @@ export function CeremonySky({ groups, intro }: { groups: CeremonyGroup[]; intro?
           {canEnter && (
             <div className="flex gap-3">
               <button type="button" onClick={enter} className={introButtonClass}>
-                시상식 보기
+                시상식
               </button>
               <Link href="/party" className={introButtonClass}>
                 뒷풀이

@@ -79,7 +79,7 @@ const CLOSE_BTN_SPACE = 52;
 const LOGO_DEPTH = 9;
 /** 로고 이미지의 세로 ÷ 가로 (public/ace-logo-mark.png 480×372) */
 const LOGO_ASPECT = 372 / 480;
-/** 로고에 머무는 동안 화면 아래에 남기는 자리 (시상식 보기 버튼) */
+/** 로고에 머무는 동안 화면 아래에 남기는 자리 (시상식 버튼) */
 const LOGO_HOLD_BOTTOM_PX = 140;
 const MORPH_IN = 1.6;
 const MORPH_HOLD = 5;

@@ -53,21 +53,32 @@ export function PartyHostScreen({ initial }: { initial: PartyState }) {
         )}
 
         <ul className="divide-y divide-dusk-line rounded-lg border border-dusk-line">
-          {state.teams.map((t, i) => (
-            <li key={t.groupId} className="flex items-center gap-3 px-4 py-2.5">
-              <span
-                aria-hidden
-                className="size-4 shrink-0 rounded-full border-2 border-white"
-                style={{ backgroundColor: TEAM_COLORS[i % TEAM_COLORS.length] }}
-              />
-              <span className="font-serif font-extrabold text-paper">{t.name}</span>
-              <span className="ml-auto text-right text-sm text-frost/80">
-                {t.finishedRank !== null
-                  ? `${t.finishedRank}등 완주`
-                  : `${t.laps}/${LAPS_TO_FINISH}바퀴 · ${BOARD_CELLS[t.position].text}`}
-              </span>
-            </li>
-          ))}
+          {state.teams
+            .map((t, i) => ({ t, i }))
+            .sort((a, b) => (a.t.turnOrder ?? a.i + 1) - (b.t.turnOrder ?? b.i + 1))
+            .map(({ t, i }) => (
+              <li
+                key={t.groupId}
+                className={`flex items-center gap-3 px-4 py-2.5 ${state.current?.groupId === t.groupId ? "bg-gilt/10" : ""}`}
+              >
+                {t.turnOrder !== null && (
+                  <span className="w-5 shrink-0 text-center font-bold text-gilt-soft">
+                    {t.turnOrder}
+                  </span>
+                )}
+                <span
+                  aria-hidden
+                  className="size-4 shrink-0 rounded-full border-2 border-white"
+                  style={{ backgroundColor: TEAM_COLORS[i % TEAM_COLORS.length] }}
+                />
+                <span className="font-serif font-extrabold text-paper">{t.name}</span>
+                <span className="ml-auto text-right text-sm text-frost/80">
+                  {t.finishedRank !== null
+                    ? `${t.finishedRank}등 완주`
+                    : `${t.laps}/${LAPS_TO_FINISH}바퀴 · ${BOARD_CELLS[t.position].text}`}
+                </span>
+              </li>
+            ))}
         </ul>
 
         <div className="flex flex-wrap gap-2">
