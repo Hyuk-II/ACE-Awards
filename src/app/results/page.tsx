@@ -74,7 +74,7 @@ async function Summary() {
       </section>
 
       <Link
-        href="/?admin"
+        href="/login"
         className="mt-12 py-2.5 text-xs text-frost/40 underline-offset-4 hover:underline"
       >
         관리자

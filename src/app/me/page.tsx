@@ -100,9 +100,7 @@ async function MyAwards({ searchParams }: Pick<PageProps<"/me">, "searchParams">
                       <p className="truncate font-serif text-lg font-extrabold text-paper">
                         {t.name}
                       </p>
-                      <p className="text-xs text-frost/60">
-                        {t.written ? "작성 완료" : "미작성"}
-                      </p>
+                      <p className="text-xs text-frost/60">{t.written ? "작성 완료" : "미작성"}</p>
                     </div>
                     {open && (
                       <Link

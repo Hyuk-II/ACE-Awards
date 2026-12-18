@@ -42,9 +42,9 @@ export type MyEntry = {
 /** 로그인한 사람(참여자 또는 운영진). 세션이 없으면 로그인 화면으로 보낸다. */
 export async function requireMember(): Promise<Member> {
   const id = await readSessionMemberId();
-  if (id === null) redirect("/");
+  if (id === null) redirect("/login");
   const member = await findMember(id);
-  if (!member) redirect("/");
+  if (!member) redirect("/login");
   return member;
 }
 

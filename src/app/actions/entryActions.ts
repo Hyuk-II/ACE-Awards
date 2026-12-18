@@ -37,7 +37,8 @@ export async function saveEntry(
   if (!reason) return { error: "수여 사유를 입력하십시오." };
   if (awardTitle.length > TITLE_MAX)
     return { error: `상 이름은 ${TITLE_MAX}자 이내로 입력하십시오.` };
-  if (reason.length > REASON_MAX) return { error: `수여 사유는 ${REASON_MAX}자 이내로 입력하십시오.` };
+  if (reason.length > REASON_MAX)
+    return { error: `수여 사유는 ${REASON_MAX}자 이내로 입력하십시오.` };
 
   const kind = (await isRequiredTarget(me.id, targetId)) ? "required" : "free";
   await sql`

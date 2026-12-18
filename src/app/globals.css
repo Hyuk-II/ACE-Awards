@@ -117,10 +117,75 @@
   animation: name-drop 2.1s cubic-bezier(0.3, 0.05, 0.45, 1) var(--delay) both;
 }
 
+/* 시상식: 무대 위 양쪽에서 가운데로 비추는 금색 조명 두 줄기 (DECISIONS.md 2026-12-18) */
+.ceremony-stage {
+  isolation: isolate;
+  overflow: hidden;
+}
+.ceremony-stage::before,
+.ceremony-stage::after {
+  content: "";
+  position: absolute;
+  top: -8%;
+  z-index: -1;
+  width: 36%;
+  height: 125%;
+  pointer-events: none;
+  transform-origin: 50% 0;
+  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+  background: linear-gradient(to bottom, rgb(226 201 138 / 0.32), rgb(226 201 138 / 0.04) 80%);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent 92%);
+  filter: blur(18px);
+}
+.ceremony-stage::before {
+  left: 2%;
+  transform: rotate(-24deg);
+}
+.ceremony-stage::after {
+  right: 2%;
+  transform: rotate(24deg);
+}
+/* 조명이 닿는 바닥. 아래 끝은 검은색으로 사라져 다음 칸과 경계가 보이지 않게 한다 */
+.ceremony-floor {
+  background: radial-gradient(ellipse 55% 32% at 50% 74%, rgb(200 160 75 / 0.16), transparent 72%);
+}
+
+/* 상장 종이: 가장자리가 살짝 어둡고 가운데에 옅은 무늬 */
+.certificate {
+  container-type: inline-size;
+  background:
+    radial-gradient(circle at 50% 46%, rgb(200 160 75 / 0.09) 0 22%, transparent 22.2%),
+    repeating-radial-gradient(
+      circle at 50% 46%,
+      rgb(200 160 75 / 0.07) 0 0.3%,
+      transparent 0.3% 1.4%
+    ),
+    radial-gradient(ellipse at center, #fbf8ee 55%, #ece3cc 100%);
+  color: var(--color-ink);
+  box-shadow:
+    0 30px 60px -20px rgb(0 0 0 / 0.75),
+    0 0 0 1px rgb(200 160 75 / 0.35);
+}
+
+@keyframes certificate-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.certificate-reveal {
+  animation: certificate-reveal 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .stamp-in,
   .name-pop,
-  .name-drop {
+  .name-drop,
+  .certificate-reveal {
     animation: none;
   }
 }

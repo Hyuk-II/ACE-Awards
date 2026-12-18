@@ -2,6 +2,7 @@
 
 import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
+import { isPastClose } from "@/lib/closingTime";
 import { sql } from "@/lib/db";
 import { createSession, deleteSession, readSessionMemberId } from "@/lib/session";
 
@@ -23,7 +24,8 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
 
   await sql`update members set last_seen_at = now() where id = ${member.id}`;
   await createSession(member.id);
-  redirect(member.group_id === null ? "/admin" : "/members"); // 운영진은 관리자 화면으로
+  // 운영진은 관리자 화면으로. 마감 후 참여자는 시상식 화면으로 (DECISIONS.md 2026-12-18)
+  redirect(member.group_id === null ? "/admin" : isPastClose() ? "/" : "/members");
 }
 
 export type PasswordChangeState = { error?: string } | undefined;
@@ -35,7 +37,7 @@ export async function changePassword(
   formData: FormData,
 ): Promise<PasswordChangeState> {
   const memberId = await readSessionMemberId();
-  if (memberId === null) redirect("/");
+  if (memberId === null) redirect("/login");
   const current = String(formData.get("current") ?? "");
   const next = String(formData.get("next") ?? "");
   const confirm = String(formData.get("confirm") ?? "");
@@ -58,5 +60,5 @@ export async function changePassword(
 
 export async function logout() {
   await deleteSession();
-  redirect("/");
+  redirect("/login");
 }

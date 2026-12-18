@@ -53,6 +53,19 @@ create table if not exists easter_egg_events (
 );
 create index if not exists easter_egg_events_member_idx on easter_egg_events (member_id);
 
+-- 시상식 수상 목록. 관리자가 정리한 CSV를 npm run awards:import로 넣는다 (DECISIONS.md 2026-12-18).
+-- 작성자는 담지 않는다: 시상식 화면은 로그인 없이 보이므로 누가 썼는지 알 수 있는 값을 두지 않는다.
+create table if not exists ceremony_awards (
+  id           serial primary key,
+  member_id    int  not null references members(id) on delete cascade,
+  award_title  text not null,
+  reason       text not null,
+  sort_order   int  not null default 0
+);
+create index if not exists ceremony_awards_member_idx on ceremony_awards (member_id);
+-- 메인 상만 상장으로 띄우고 나머지는 상 이름만 보여준다 (DECISIONS.md 2026-12-18)
+alter table ceremony_awards add column if not exists is_main boolean not null default true;
+
 -- 단일 행 설정
 create table if not exists settings (
   id             int primary key default 1 check (id = 1),
@@ -72,13 +85,14 @@ alter table assignments enable row level security;
 alter table entries     enable row level security;
 alter table settings    enable row level security;
 alter table easter_egg_events enable row level security;
+alter table ceremony_awards enable row level security;
 
 -- Supabase는 public 테이블에 anon·authenticated 권한을 자동으로 모두 준다.
 -- TRUNCATE는 RLS로 막히지 않으므로 권한 자체를 회수한다. 로컬 Postgres에는 이 역할이 없어 건너뛴다.
 do $$
 begin
   if exists (select 1 from pg_roles where rolname = 'anon') then
-    revoke all on groups, members, assignments, entries, settings, easter_egg_events from anon, authenticated;
+    revoke all on groups, members, assignments, entries, settings, easter_egg_events, ceremony_awards from anon, authenticated;
     revoke all on all sequences in schema public from anon, authenticated;
   end if;
 end $$;
