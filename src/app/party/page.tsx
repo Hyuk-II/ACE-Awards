@@ -2,7 +2,6 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PartyHostScreen } from "@/components/party/PartyHostScreen";
 import { PartyPlayerScreen } from "@/components/party/PartyPlayerScreen";
-import { PartySnowfall } from "@/components/party/PartySnowfall";
 import { findMember } from "@/lib/participantQueries";
 import { getPartyState } from "@/lib/partyQueries";
 import { readSessionMemberId } from "@/lib/session";
@@ -12,7 +11,6 @@ import { readSessionMemberId } from "@/lib/session";
 export default function PartyPage() {
   return (
     <main className="min-h-dvh">
-      <PartySnowfall />
       <Suspense fallback={<p className="py-20 text-center text-frost/60">불러오는 중</p>}>
         <Party />
       </Suspense>

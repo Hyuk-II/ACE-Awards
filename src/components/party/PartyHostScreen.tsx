@@ -9,6 +9,7 @@ import { nameWithoutGroupSuffix } from "@/lib/memberDisplayName";
 import type { PartyState } from "@/lib/partyQueries";
 import { DiceFace } from "./DiceFace";
 import { PartyBoard, TEAM_COLORS } from "./PartyBoard";
+import { PartySnowfall } from "./PartySnowfall";
 import { usePartyState } from "./usePartyState";
 
 const buttonClass =
@@ -28,6 +29,7 @@ export function PartyHostScreen({ initial }: { initial: PartyState }) {
 
   return (
     <div className="mx-auto grid max-w-[1600px] gap-6 px-4 py-4 lg:grid-cols-[1fr_340px] lg:px-8">
+      <PartySnowfall />
       <PartyBoard state={state} />
 
       <aside className="flex flex-col gap-5">
