@@ -2,6 +2,12 @@ import { describe, expect, it } from "vitest";
 import { parseCeremonyCsv } from "./ceremonyCsvParser";
 
 describe("parseCeremonyCsv", () => {
+  it("엑셀의 _x000D_ 표기와 셀 안 CR을 줄바꿈 하나로 맞춘다", () => {
+    const csv =
+      "받는 사람,그룹,상 이름,이유\n" + '홍길동,기획국,개 상,"첫 줄 _x000D_\n둘째 줄\r\n셋째 줄"\n';
+    expect(parseCeremonyCsv(csv)[0].reason).toBe("첫 줄 \n둘째 줄\n셋째 줄");
+  });
+
   it("BOM, 따옴표 안 쉼표·줄바꿈·따옴표, CRLF를 처리하고 다른 열은 무시한다", () => {
     const csv =
       "﻿받는 사람,그룹,상 이름,이유,작성자,메모\r\n" +

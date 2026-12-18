@@ -59,6 +59,17 @@ function splitCsv(text: string): { line: number; cells: string[] }[] {
   return rows;
 }
 
+/**
+ * 엑셀이 셀 안 제어 문자를 적는 표기(_x000D_ 등, OOXML의 _xHHHH_)를 원래 문자로 되돌리고,
+ * 셀 안 줄바꿈을 \n 하나로 맞춘 뒤 앞뒤 공백을 지운다. 되돌리지 않으면 화면에 "_x000D_"가 그대로 보인다
+ */
+function cleanCell(raw: string | undefined): string {
+  return (raw ?? "")
+    .replace(/_x([0-9A-Fa-f]{4})_/g, (_, hex: string) => String.fromCharCode(parseInt(hex, 16)))
+    .replace(/\r\n?/g, "\n")
+    .trim();
+}
+
 export function parseCeremonyCsv(text: string): CeremonyCsvRow[] {
   const [header, ...body] = splitCsv(text.replace(/^﻿/, ""));
   if (!header) throw new Error("빈 파일입니다.");
@@ -76,10 +87,10 @@ export function parseCeremonyCsv(text: string): CeremonyCsvRow[] {
     .filter((r) => r.cells.some((c) => c.trim() !== ""))
     .map((r) => ({
       line: r.line,
-      name: (r.cells[index.name] ?? "").trim(),
-      group: (r.cells[index.group] ?? "").trim(),
-      title: (r.cells[index.title] ?? "").trim(),
-      reason: (r.cells[index.reason] ?? "").trim(),
+      name: cleanCell(r.cells[index.name]),
+      group: cleanCell(r.cells[index.group]),
+      title: cleanCell(r.cells[index.title]),
+      reason: cleanCell(r.cells[index.reason]),
       isMain: mainIndex < 0 || MAIN_MARKS.has((r.cells[mainIndex] ?? "").trim().toLowerCase()),
     }));
 }
