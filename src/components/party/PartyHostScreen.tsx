@@ -62,7 +62,7 @@ export function PartyHostScreen({ initial }: { initial: PartyState }) {
               <span className="ml-auto text-right text-sm text-frost/80">
                 {t.finishedRank !== null
                   ? `${t.finishedRank}등 완주`
-                  : `${t.laps}/${LAPS_TO_FINISH}바퀴 · ${t.hellPending ? "지옥문" : BOARD_CELLS[t.position].text}`}
+                  : `${t.laps}/${LAPS_TO_FINISH}바퀴 · ${BOARD_CELLS[t.position].text}`}
               </span>
             </li>
           ))}

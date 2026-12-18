@@ -124,8 +124,6 @@ create table if not exists party_team (
   group_id      int primary key references groups(id) on delete cascade,
   position      int not null default 0,
   laps          int not null default 0,
-  hell_pending  boolean not null default false,   -- 지옥문에 멈춤: 다음 주사위는 가운데 카드 길로
-  hell_card     int,                               -- 가운데 카드 길에서 걸린 카드 (0부터)
   finished_rank int
 );
 create table if not exists party_roll_log (

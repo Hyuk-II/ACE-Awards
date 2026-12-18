@@ -11,7 +11,7 @@ const myeongjo = Nanum_Myeongjo({
 });
 
 const plex = IBM_Plex_Sans_KR({
-  weight: ["400", "600"],
+  weight: ["400", "600", "700"],
   subsets: ["latin"],
   variable: "--font-plex",
   preload: false,

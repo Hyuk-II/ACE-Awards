@@ -44,7 +44,7 @@ export function PartyPlayerScreen({ meId, initial }: { meId: number; initial: Pa
           <span className="ml-2 font-sans text-sm font-normal text-frost/70">
             {myTeam.finishedRank !== null
               ? `${myTeam.finishedRank}등 완주`
-              : `${myTeam.laps}/${LAPS_TO_FINISH}바퀴 · ${myTeam.hellPending ? "지옥문" : BOARD_CELLS[myTeam.position].text}`}
+              : `${myTeam.laps}/${LAPS_TO_FINISH}바퀴 · ${BOARD_CELLS[myTeam.position].text}`}
           </span>
         </p>
       )}

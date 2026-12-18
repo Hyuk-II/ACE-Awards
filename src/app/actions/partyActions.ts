@@ -104,8 +104,8 @@ export async function rollPartyDice(): Promise<RollResult> {
       game.groupId === null
     )
       return { error: "지금은 차례가 아닙니다." };
-    const [piece] = await tx<{ position: number; laps: number; hellPending: boolean }[]>`
-      select position, laps, hell_pending as "hellPending" from party_team where group_id = ${game.groupId}`;
+    const [piece] = await tx<{ position: number; laps: number }[]>`
+      select position, laps from party_team where group_id = ${game.groupId}`;
     const roll = randomInt(1, 7);
     const moved = applyRoll(piece, roll, game.pot);
     let rank: number | null = null;
@@ -116,7 +116,6 @@ export async function rollPartyDice(): Promise<RollResult> {
     }
     await tx`
       update party_team set position = ${moved.piece.position}, laps = ${moved.piece.laps},
-        hell_pending = ${moved.piece.hellPending}, hell_card = ${moved.event.hellCard},
         finished_rank = coalesce(finished_rank, ${rank})
       where group_id = ${game.groupId}`;
     await tx`

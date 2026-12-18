@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { BOARD_CELLS, cellGridSpot } from "./partyBoardCells";
+import { BOARD_CELLS, BOARD_COLS, BOARD_ROWS, cellGridSpot } from "./partyBoardCells";
 import { applyRoll } from "./partyMove";
 
-const at = (position: number, laps = 0, hellPending = false) => ({ position, laps, hellPending });
+const at = (position: number, laps = 0) => ({ position, laps });
 const indexOf = (kind: string) => BOARD_CELLS.findIndex((c) => c.kind === kind);
 
 describe("applyRoll", () => {
@@ -13,11 +13,11 @@ describe("applyRoll", () => {
   });
 
   it("START를 지나면 바퀴 수가 늘고, 3바퀴째에 완주한다", () => {
-    const r = applyRoll(at(18), 4, 0);
+    const r = applyRoll(at(BOARD_CELLS.length - 2), 4, 0);
     expect(r.piece.laps).toBe(1);
     expect(r.piece.position).toBe(2);
     expect(r.event.passedStart).toBe(true);
-    const done = applyRoll(at(19, 2), 1, 0);
+    const done = applyRoll(at(BOARD_CELLS.length - 1, 2), 1, 0);
     expect(done.event.finished).toBe(true);
     expect(done.piece.laps).toBe(3);
   });
@@ -38,28 +38,19 @@ describe("applyRoll", () => {
     expect(r.pot).toBe(0);
     expect(r.event.potDrunk).toBe(3);
   });
-
-  it("지옥문에 멈추면 다음 주사위는 가운데 카드로 가고 말은 지옥문에 남는다", () => {
-    const hell = indexOf("hell");
-    const stop = applyRoll(at(hell - 1), 1, 0);
-    expect(stop.piece.hellPending).toBe(true);
-    const next = applyRoll(stop.piece, 4, 0);
-    expect(next.event.hellCard).toBe(3);
-    expect(next.piece).toEqual(at(hell));
-    const after = applyRoll(next.piece, 1, 0);
-    expect(after.piece.position).toBe(hell + 1);
-  });
 });
 
 describe("cellGridSpot", () => {
-  it("20칸이 7×5 판의 가장자리를 겹치지 않고 한 바퀴 돈다", () => {
+  it("26칸이 9×6 판의 가장자리를 겹치지 않고 한 바퀴 돈다", () => {
+    expect(BOARD_CELLS.length).toBe(2 * (BOARD_COLS + BOARD_ROWS) - 4);
     const spots = BOARD_CELLS.map((_, i) => cellGridSpot(i));
-    expect(new Set(spots.map((s) => `${s.row},${s.col}`)).size).toBe(20);
-    expect(spots[0]).toEqual({ row: 4, col: 0 });
-    expect(spots[4]).toEqual({ row: 0, col: 0 });
-    expect(spots[10]).toEqual({ row: 0, col: 6 });
-    expect(spots[14]).toEqual({ row: 4, col: 6 });
+    expect(new Set(spots.map((s) => `${s.row},${s.col}`)).size).toBe(BOARD_CELLS.length);
+    expect(spots[0]).toEqual({ row: 5, col: 0 });
+    expect(spots[5]).toEqual({ row: 0, col: 0 });
+    expect(spots[13]).toEqual({ row: 0, col: 8 });
+    expect(spots[18]).toEqual({ row: 5, col: 8 });
+    expect(spots[25]).toEqual({ row: 5, col: 1 });
     for (const s of spots)
-      expect(s.row === 0 || s.row === 4 || s.col === 0 || s.col === 6).toBe(true);
+      expect(s.row === 0 || s.row === 5 || s.col === 0 || s.col === 8).toBe(true);
   });
 });

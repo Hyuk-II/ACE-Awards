@@ -10,8 +10,6 @@ export type PartyTeam = {
   name: string;
   position: number;
   laps: number;
-  hellPending: boolean;
-  hellCard: number | null;
   finishedRank: number | null;
   members: { id: number; name: string }[];
 };
@@ -79,13 +77,10 @@ export async function getPartyState(): Promise<PartyState> {
         groupId: number;
         position: number;
         laps: number;
-        hellPending: boolean;
-        hellCard: number | null;
         finishedRank: number | null;
       }[]
     >`
-      select group_id as "groupId", position, laps, hell_pending as "hellPending",
-             hell_card as "hellCard", finished_rank as "finishedRank"
+      select group_id as "groupId", position, laps, finished_rank as "finishedRank"
       from party_team`,
     listPartyTeams(),
   ]);
@@ -112,8 +107,6 @@ export async function getPartyState(): Promise<PartyState> {
         ...t,
         position: p?.position ?? 0,
         laps: p?.laps ?? 0,
-        hellPending: p?.hellPending ?? false,
-        hellCard: p?.hellCard ?? null,
         finishedRank: p?.finishedRank ?? null,
       };
     }),
