@@ -1,10 +1,12 @@
-// 시상식 화면(/, /awards) 공개 시각 (DECISIONS.md 2026-12-18). 이 시각 전에는 집계 화면(/results)으로 보낸다.
+// 시상식 화면(/, /awards) 공개 여부 (DECISIONS.md 2026-12-18). 공개 전에는 집계 화면(/results)으로 보낸다.
 
 export const REVEAL_AT = new Date("2026-12-18T18:00:00+09:00");
 
-// true면 공개 시각이 지나도 시상식 화면을 열지 않는다 (사용자 요청으로 잠시 멈춤, 2026-12-18). 다시 열려면 false로 바꿔 배포한다.
-export const REVEAL_PAUSED = true;
+// "open": 시각과 상관없이 공개, "scheduled": REVEAL_AT부터 공개, "paused": 시각이 지나도 공개하지 않음
+export const REVEAL_MODE: "open" | "scheduled" | "paused" = "open";
 
 export function isCeremonyRevealed(now = Date.now()) {
-  return !REVEAL_PAUSED && now >= REVEAL_AT.getTime();
+  if (REVEAL_MODE === "open") return true;
+  if (REVEAL_MODE === "paused") return false;
+  return now >= REVEAL_AT.getTime();
 }

@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getClosingSummary, listGroupSummaries } from "@/lib/closingSummaryQueries";
-import { isCeremonyRevealed, REVEAL_PAUSED } from "@/lib/ceremonyRevealTime";
+import { isCeremonyRevealed, REVEAL_MODE } from "@/lib/ceremonyRevealTime";
 import { skyGroupLabel } from "@/lib/skyGroupLabel";
 import { TREE_STAR_GROUP_NAME } from "@/lib/treeStarGroup";
 
@@ -56,7 +56,7 @@ async function Summary() {
         </Link>
       ) : (
         <p className="mt-4 text-sm text-gilt-soft">
-          {REVEAL_PAUSED ? "시상식은 곧 공개됩니다" : "시상식은 12월 18일 18시에 공개됩니다"}
+          {REVEAL_MODE === "paused" ? "시상식은 곧 공개됩니다" : "시상식은 12월 18일 18시에 공개됩니다"}
         </p>
       )}
       <dl className="mt-10 grid w-full grid-cols-2 gap-3">

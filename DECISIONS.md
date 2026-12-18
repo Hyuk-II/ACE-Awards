@@ -1,7 +1,15 @@
 # DECISIONS
 
-## 2026-12-18 시상식 공개를 잠시 멈춤
+## 2026-12-18 시상식을 시각 제한 없이 공개
 - 상태: 결정
+- 배경: 사용자 요청 ("일단 시간제한 없이 다 보이게 해봐"). 바로 앞의 "잠시 멈춤"을 뒤집는다
+- 선택지: `REVEAL_PAUSED` 불리언을 `REVEAL_MODE`("open" | "scheduled" | "paused")로 바꿔 세 상태를 한 곳에서 고른다
+- 결정: `src/lib/ceremonyRevealTime.ts`의 `REVEAL_MODE = "open"`. 시각과 상관없이 `/`, `/awards...`가 열리고 `/results`에는 "시상식 보기" 링크. 참여자 화면(`/members` 등)은 마감 규칙대로 `/`로 간다
+- 이유: 사용자 결정
+- 남은 일: 18시 공개로 되돌리려면 "scheduled", 다시 막으려면 "paused"로 바꿔 배포
+
+## 2026-12-18 시상식 공개를 잠시 멈춤
+- 상태: 대체됨 (→ 2026-12-18 시상식을 시각 제한 없이 공개)
 - 배경: 사용자 요청 ("18시 이후 보이는거 잠깐 멈춰둬봐")
 - 선택지: (1) `REVEAL_AT`을 먼 날짜로 미루기: `/results`에 엉뚱한 날짜가 보인다 (2) `REVEAL_PAUSED` 스위치: 시각은 그대로 두고 켜고 끄기만 한다 → (2)
 - 결정: `src/lib/ceremonyRevealTime.ts`의 `REVEAL_PAUSED = true`. 18시가 지나도 `/`, `/awards...`는 `/results`로 가고, `/results`에는 "시상식은 곧 공개됩니다"
