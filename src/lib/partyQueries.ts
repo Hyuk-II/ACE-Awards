@@ -27,7 +27,7 @@ export type PartyState = {
   teams: PartyTeam[];
 };
 
-/** 조 목록: 국방부를 뺀 국, 국방부 사람은 옮긴 국으로. 운영진(국 없음)은 빠진다 */
+/** 조 목록: 국방부를 뺀 국, 국방부 사람은 옮긴 국으로. 운영진(국 없음)과 party_excluded에 적힌 사람은 빠진다 */
 export async function listPartyTeams(): Promise<
   { groupId: number; name: string; members: { id: number; name: string }[] }[]
 > {
@@ -37,6 +37,7 @@ export async function listPartyTeams(): Promise<
     left join party_team_moves t on t.member_id = m.id
     join groups g on g.id = coalesce(t.group_id, m.group_id)
     where g.name <> ${TREE_STAR_GROUP_NAME}
+      and not exists (select 1 from party_excluded x where x.member_id = m.id)
     order by g.sort_order, g.id, m.name`;
   const teams: { groupId: number; name: string; members: { id: number; name: string }[] }[] = [];
   for (const r of rows) {

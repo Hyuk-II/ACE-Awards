@@ -105,6 +105,10 @@ create table if not exists party_team_moves (
   member_id  int primary key references members(id) on delete cascade,
   group_id   int not null references groups(id) on delete cascade
 );
+-- 뒷풀이에 안 오는 사람: 조에서 빠져 주사위 차례에 뽑히지 않는다 (명단·시상식은 그대로)
+create table if not exists party_excluded (
+  member_id  int primary key references members(id) on delete cascade
+);
 create table if not exists party_game (
   id                 int primary key default 1 check (id = 1),
   status             text not null default 'idle' check (status in ('idle', 'playing', 'ended')),
