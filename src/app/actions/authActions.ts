@@ -24,6 +24,8 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
 
   await sql`update members set last_seen_at = now() where id = ${member.id}`;
   await createSession(member.id);
+  // 뒷풀이(/party)에서 로그인하러 왔으면 그리로 돌아간다
+  if (formData.get("next") === "/party") redirect("/party");
   // 운영진은 관리자 화면으로. 마감 후 참여자는 시상식 화면으로 (DECISIONS.md 2026-12-18)
   redirect(member.group_id === null ? "/admin" : isPastClose() ? "/" : "/members");
 }

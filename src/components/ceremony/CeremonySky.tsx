@@ -17,6 +17,9 @@ import { AwardeeShowcase } from "./AwardeeShowcase";
 
 const NO_VIEWER = -1;
 
+const introButtonClass =
+  "inline-flex min-h-11 items-center rounded-full border border-gilt/60 bg-black/40 px-6 font-serif text-base font-extrabold tracking-[0.2em] text-gilt-soft transition hover:border-gilt hover:bg-gilt/10";
+
 type Intro = {
   /** 서버가 그릴 때 이미 공개 시각이 지났는지. 아니면 상 내용 없이 왔으므로 누를 때 다시 받는다 */
   revealed: boolean;
@@ -77,13 +80,14 @@ export function CeremonySky({ groups, intro }: { groups: CeremonyGroup[]; intro?
       {intro && inLogo && (
         <div className="fixed inset-x-0 bottom-0 z-10 flex flex-col items-center pb-2">
           {canEnter && (
-            <button
-              type="button"
-              onClick={enter}
-              className="inline-flex min-h-11 items-center rounded-full border border-gilt/60 bg-black/40 px-7 font-serif text-base font-extrabold tracking-[0.2em] text-gilt-soft transition hover:border-gilt hover:bg-gilt/10"
-            >
-              시상식 보기
-            </button>
+            <div className="flex gap-3">
+              <button type="button" onClick={enter} className={introButtonClass}>
+                시상식 보기
+              </button>
+              <Link href="/party" className={introButtonClass}>
+                뒷풀이
+              </Link>
+            </div>
           )}
           <Link
             href="/login"

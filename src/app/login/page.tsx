@@ -5,7 +5,8 @@ import { LoginForm } from "@/components/LoginForm";
 import { isPastClose } from "@/lib/closingTime";
 import { readSessionMemberId } from "@/lib/session";
 
-export default function LoginPage() {
+export default function LoginPage({ searchParams }: PageProps<"/login">) {
+  const next = searchParams.then((p) => (p.next === "party" ? "/party" : undefined));
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center px-6 py-12 lg:grid lg:max-w-5xl lg:grid-cols-2 lg:items-center lg:gap-20 lg:px-10">
       {/* 마크·ACE·Awards를 한 묶음으로 가운데 정렬. 묶음 자체는 왼쪽 칸에 둔다 */}
@@ -26,17 +27,23 @@ export default function LoginPage() {
       </div>
 
       <div className="mt-10 lg:mt-0">
-        <LoginForm />
+        <Suspense fallback={<LoginForm />}>
+          {next.then((n) => (
+            <LoginForm next={n} />
+          ))}
+        </Suspense>
       </div>
 
       <Suspense>
-        <RedirectIfSignedIn />
+        {next.then((n) => (
+          <RedirectIfSignedIn next={n} />
+        ))}
       </Suspense>
     </main>
   );
 }
 
-async function RedirectIfSignedIn() {
-  if ((await readSessionMemberId()) !== null) redirect(isPastClose() ? "/" : "/members");
+async function RedirectIfSignedIn({ next }: { next?: string }) {
+  if ((await readSessionMemberId()) !== null) redirect(next ?? (isPastClose() ? "/" : "/members"));
   return null;
 }

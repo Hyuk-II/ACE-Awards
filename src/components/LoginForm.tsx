@@ -6,10 +6,12 @@ import { login } from "@/app/actions/authActions";
 const inputClass =
   "w-full rounded-md border border-dusk-line bg-night px-4 py-3 text-base text-paper placeholder:text-frost/40 focus:border-gilt focus:outline-none";
 
-export function LoginForm() {
+/** next: 로그인한 뒤 갈 곳 (지금은 "/party"만 받는다) */
+export function LoginForm({ next }: { next?: string }) {
   const [state, action, pending] = useActionState(login, undefined);
   return (
     <form action={action} className="space-y-4">
+      {next && <input type="hidden" name="next" value={next} />}
       <label className="block">
         <span className="mb-1.5 block text-sm text-frost">이름</span>
         <input

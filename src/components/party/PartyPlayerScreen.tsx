@@ -1,0 +1,106 @@
+"use client";
+
+// 뒷풀이 참여자 폰 화면: 내 차례가 오면 주사위 던지기, 아니면 지금 차례와 우리 조 위치
+import { useEffect, useRef, useState, useTransition } from "react";
+import { rollPartyDice } from "@/app/actions/partyActions";
+import { BOARD_CELLS, LAPS_TO_FINISH } from "@/lib/partyBoardCells";
+import { eventDetail, eventHeadline } from "@/lib/partyEventText";
+import { nameWithoutGroupSuffix } from "@/lib/memberDisplayName";
+import type { PartyState } from "@/lib/partyQueries";
+import { DiceFace } from "./DiceFace";
+import { usePartyState } from "./usePartyState";
+
+export function PartyPlayerScreen({ meId, initial }: { meId: number; initial: PartyState }) {
+  const [state, reload] = usePartyState(initial);
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const myTeam = state.teams.find((t) => t.members.some((m) => m.id === meId)) ?? null;
+  const mine = state.current?.memberId === meId;
+  const myTurn = state.status === "playing" && state.phase === "roll" && mine;
+
+  // 내 차례가 되면 폰을 한 번 떨게 한다
+  const buzzed = useRef<number | null>(null);
+  useEffect(() => {
+    if (myTurn && buzzed.current !== state.turnNo) {
+      buzzed.current = state.turnNo;
+      navigator.vibrate?.(300);
+    }
+  }, [myTurn, state.turnNo]);
+
+  const roll = () =>
+    start(async () => {
+      setError(null);
+      const r = await rollPartyDice();
+      if (r.error) setError(r.error);
+      await reload();
+    });
+
+  return (
+    <div className="mx-auto flex min-h-[80svh] max-w-md flex-col items-center px-5 py-8 text-center">
+      <p className="text-sm tracking-[0.3em] text-gilt-soft">뒷풀이</p>
+      {myTeam && (
+        <p className="mt-1 font-serif text-2xl font-extrabold text-paper">
+          {myTeam.name}
+          <span className="ml-2 font-sans text-sm font-normal text-frost/70">
+            {myTeam.finishedRank !== null
+              ? `${myTeam.finishedRank}등 완주`
+              : `${myTeam.laps}/${LAPS_TO_FINISH}바퀴 · ${myTeam.hellPending ? "지옥문" : BOARD_CELLS[myTeam.position].text}`}
+          </span>
+        </p>
+      )}
+
+      <div className="flex flex-1 flex-col items-center justify-center gap-6 py-10">
+        {state.status !== "playing" ? (
+          <p className="font-serif text-xl text-frost/80">
+            {state.status === "ended" ? "게임이 끝났습니다" : "게임 시작을 기다리는 중"}
+          </p>
+        ) : myTurn ? (
+          <>
+            <p className="font-serif text-3xl font-extrabold text-gilt">내 차례!</p>
+            <button
+              type="button"
+              onClick={roll}
+              disabled={pending}
+              aria-label="주사위 던지기"
+              className="w-44 rounded-[18%] focus-visible:outline-4"
+            >
+              <DiceFace value={null} rolling={pending} />
+            </button>
+            <p className="text-frost/80">{pending ? "굴리는 중" : "주사위를 누르세요"}</p>
+          </>
+        ) : mine && state.phase === "done" && state.lastEvent ? (
+          <>
+            <DiceFace key={state.turnNo} value={state.lastRoll} rolling className="w-40" />
+            <p className="font-serif text-4xl font-extrabold text-paper">
+              {eventHeadline(state.lastEvent)}
+            </p>
+            {eventDetail(state.lastEvent, state.pot).map((l) => (
+              <p key={l} className="text-frost/80">
+                {l}
+              </p>
+            ))}
+          </>
+        ) : (
+          <>
+            <DiceFace value={null} className="w-24 opacity-30" />
+            <p className="font-serif text-xl text-frost/80">
+              {state.current && state.phase !== "pick"
+                ? `지금 차례: ${state.current.groupName} ${nameWithoutGroupSuffix(state.current.name)}`
+                : "다음 사람을 뽑는 중"}
+            </p>
+            {state.phase === "done" && state.lastEvent && (
+              <p className="text-frost/70">
+                {state.lastRoll} → {eventHeadline(state.lastEvent)}
+              </p>
+            )}
+          </>
+        )}
+        {error && (
+          <p role="alert" className="text-sm text-[#f0a49d]">
+            {error}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}

@@ -15,7 +15,8 @@
     "admin:create": "tsx --env-file=.env.local scripts/createAdmin.ts",
     "staff:create": "tsx --env-file=.env.local scripts/createStaffAdmin.ts",
     "leader:set": "tsx --env-file=.env.local scripts/setGroupLeader.ts",
-    "awards:import": "tsx --env-file=.env.local scripts/importCeremonyAwards.ts"
+    "awards:import": "tsx --env-file=.env.local scripts/importCeremonyAwards.ts",
+    "party:team": "tsx --env-file=.env.local scripts/setPartyTeams.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

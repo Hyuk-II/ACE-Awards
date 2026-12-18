@@ -98,3 +98,41 @@ begin
     revoke all on all sequences in schema public from anon, authenticated;
   end if;
 end $$;
+
+-- 뒷풀이 주루마블 (DECISIONS.md 2026-12-18). 게임은 하나뿐이라 party_game은 한 줄(id = 1)
+-- 조는 국이다. 국방부(군바리) 사람은 party_team_moves로 다른 국에 넣는다 (npm run party:team)
+create table if not exists party_team_moves (
+  member_id  int primary key references members(id) on delete cascade,
+  group_id   int not null references groups(id) on delete cascade
+);
+create table if not exists party_game (
+  id                 int primary key default 1 check (id = 1),
+  status             text not null default 'idle' check (status in ('idle', 'playing', 'ended')),
+  turn_no            int  not null default 0,
+  -- 'pick': 관리자가 다음 사람을 뽑을 차례, 'roll': 뽑힌 사람이 던질 차례, 'done': 던진 결과를 보여주는 중
+  phase              text not null default 'pick' check (phase in ('pick', 'roll', 'done')),
+  round_left         int[] not null default '{}',   -- 이번 바퀴에서 아직 안 던진 조 (무작위 순서)
+  current_group_id   int references groups(id) on delete set null,
+  current_member_id  int references members(id) on delete set null,
+  last_roll          int,
+  last_event         jsonb,
+  pot                int not null default 0,         -- 적립된 잔
+  updated_at         timestamptz not null default now()
+);
+insert into party_game (id) values (1) on conflict (id) do nothing;
+create table if not exists party_team (
+  group_id      int primary key references groups(id) on delete cascade,
+  position      int not null default 0,
+  laps          int not null default 0,
+  hell_pending  boolean not null default false,   -- 지옥문에 멈춤: 다음 주사위는 가운데 카드 길로
+  hell_card     int,                               -- 가운데 카드 길에서 걸린 카드 (0부터)
+  finished_rank int
+);
+create table if not exists party_roll_log (
+  id         serial primary key,
+  turn_no    int not null,
+  group_id   int not null references groups(id) on delete cascade,
+  member_id  int not null references members(id) on delete cascade,
+  roll       int not null check (roll between 1 and 6),
+  created_at timestamptz not null default now()
+);
