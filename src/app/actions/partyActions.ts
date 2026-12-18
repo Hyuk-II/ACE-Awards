@@ -1,7 +1,8 @@
 "use server";
 
 // 뒷풀이 주루마블 (DECISIONS.md 2026-12-18).
-// 관리자: 새 게임(조 던지는 순서를 무작위로 정함), 다음 사람 뽑기(정한 순서대로 다음 조, 조 안에서는 덜 던진 사람 중 무작위).
+// 관리자: 새 게임, 순서 정하기(조 던지는 순서를 무작위로, 첫 주사위 전까지 다시 정할 수 있음),
+// 다음 사람 뽑기(정한 순서대로 다음 조, 조 안에서는 덜 던진 사람 중 무작위).
 // 참여자: 자기 차례에만 주사위를 던진다. 눈은 서버가 정한다.
 import { randomInt } from "node:crypto";
 import { requireAdmin } from "@/lib/adminQueries";
@@ -25,14 +26,25 @@ export async function startPartyGame() {
   await sql.begin(async (tx) => {
     await tx`delete from party_team`;
     await tx`delete from party_roll_log`;
-    const order = shuffle(teams);
-    for (const [i, t] of order.entries())
-      await tx`insert into party_team (group_id, turn_order) values (${t.groupId}, ${i + 1})`;
+    for (const t of teams) await tx`insert into party_team (group_id) values (${t.groupId})`;
     await tx`
       update party_game set status = 'playing', turn_no = 0, phase = 'pick', round_left = '{}',
         current_group_id = null, current_member_id = null, last_roll = null, last_event = null,
         pot = 0, updated_at = now()
       where id = 1`;
+  });
+}
+
+/** 조 던지는 순서를 무작위로 정한다. 첫 사람을 뽑기 전까지만 */
+export async function shufflePartyOrder() {
+  await requireAdmin();
+  await sql.begin(async (tx) => {
+    const [game] = await tx<{ status: string; turnNo: number }[]>`
+      select status, turn_no as "turnNo" from party_game where id = 1 for update`;
+    if (game.status !== "playing" || game.turnNo !== 0) return;
+    const teams = await tx<{ groupId: number }[]>`select group_id as "groupId" from party_team`;
+    for (const [i, t] of shuffle(teams).entries())
+      await tx`update party_team set turn_order = ${i + 1} where group_id = ${t.groupId}`;
   });
 }
 
@@ -54,6 +66,7 @@ export async function pickNextRoller() {
     const order = await tx<{ groupId: number; turnOrder: number }[]>`
       select group_id as "groupId", coalesce(turn_order, 0) as "turnOrder" from party_team
       order by turn_order, group_id`;
+    if (order.some((o) => o.turnOrder === 0)) return; // 순서를 아직 안 정함
     const currentOrder = order.find((o) => o.groupId === game.currentGroupId)?.turnOrder ?? 0;
     const playing = order.flatMap((o) => {
       const t = teams.find((x) => x.groupId === o.groupId);

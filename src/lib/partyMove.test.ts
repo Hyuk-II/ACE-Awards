@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BOARD_CELLS, BOARD_COLS, BOARD_ROWS, cellGridSpot } from "./partyBoardCells";
-import { applyRoll } from "./partyMove";
+import { applyRoll, walkPath } from "./partyMove";
 
 const at = (position: number, laps = 0) => ({ position, laps });
 const indexOf = (kind: string) => BOARD_CELLS.findIndex((c) => c.kind === kind);
@@ -52,5 +52,17 @@ describe("cellGridSpot", () => {
     expect(spots[25]).toEqual({ row: 5, col: 1 });
     for (const s of spots)
       expect(s.row === 0 || s.row === 5 || s.col === 0 || s.col === 8).toBe(true);
+  });
+});
+
+describe("walkPath", () => {
+  it("앞으로 한 칸씩, START를 지나면 0부터", () => {
+    const { event } = applyRoll({ position: BOARD_CELLS.length - 2, laps: 0 }, 3, 0);
+    expect(walkPath(event)).toEqual([BOARD_CELLS.length - 1, 0, 1]);
+  });
+  it("뒤로 가는 칸이면 갔다가 같은 수만큼 되돌아온다", () => {
+    const back = BOARD_CELLS.findIndex((c) => c.kind === "back");
+    const { event } = applyRoll({ position: back - 2, laps: 0 }, 2, 0);
+    expect(walkPath(event)).toEqual([back - 1, back, back - 1, back - 2]);
   });
 });

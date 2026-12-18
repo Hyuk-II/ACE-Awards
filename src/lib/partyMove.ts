@@ -75,3 +75,21 @@ export function applyRoll(
     },
   };
 }
+
+/** 말이 한 칸씩 지나가는 칸 목록 (출발 칸 제외, 마지막이 멈춘 칸). 진행 화면의 이동 연출에 쓴다 */
+export function walkPath(event: MoveEvent): number[] {
+  const path: number[] = [];
+  let pos = event.from;
+  for (let i = 0; i < event.roll; i++) {
+    pos = (pos + 1) % N;
+    path.push(pos);
+  }
+  if (event.movedBack) {
+    for (let i = 0; i < event.roll; i++) {
+      pos = (pos - 1 + N) % N;
+      path.push(pos);
+    }
+  }
+  if (path.at(-1) !== event.to) path.push(event.to);
+  return path;
+}

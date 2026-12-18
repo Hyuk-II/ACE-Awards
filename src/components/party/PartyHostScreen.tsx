@@ -2,7 +2,12 @@
 
 // 뒷풀이 진행 화면 (관리자, 큰 화면에 띄운다): 판 + 지금 차례 + 다음 사람 뽑기
 import { useTransition } from "react";
-import { endPartyGame, pickNextRoller, startPartyGame } from "@/app/actions/partyActions";
+import {
+  endPartyGame,
+  pickNextRoller,
+  shufflePartyOrder,
+  startPartyGame,
+} from "@/app/actions/partyActions";
 import { BOARD_CELLS, LAPS_TO_FINISH } from "@/lib/partyBoardCells";
 import { eventDetail, eventHeadline } from "@/lib/partyEventText";
 import { nameWithoutGroupSuffix } from "@/lib/memberDisplayName";
@@ -26,6 +31,7 @@ export function PartyHostScreen({ initial }: { initial: PartyState }) {
     });
   };
   const playing = state.status === "playing";
+  const ordered = state.teams.length > 0 && state.teams.every((t) => t.turnOrder !== null);
 
   return (
     <div className="mx-auto grid max-w-[1600px] gap-6 px-4 py-4 lg:grid-cols-[1fr_340px] lg:px-8">
@@ -41,7 +47,18 @@ export function PartyHostScreen({ initial }: { initial: PartyState }) {
           </p>
         )}
 
-        {playing && (
+        {playing && state.turnNo === 0 && (
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => run(shufflePartyOrder)}
+            className={`${buttonClass} min-h-14 text-lg ${ordered ? "" : "bg-gilt/10"}`}
+          >
+            {ordered ? "순서 다시 정하기" : "던지기 순서 정하기"}
+          </button>
+        )}
+
+        {playing && ordered && (
           <button
             type="button"
             disabled={pending}
@@ -116,7 +133,9 @@ function TurnPanel({ state }: { state: PartyState }) {
   if (!current || phase === "pick")
     return (
       <p className="rounded-lg bg-dusk px-5 py-6 text-center text-frost/80">
-        다음 사람을 뽑아 주세요
+        {state.teams.some((t) => t.turnOrder === null)
+          ? "던지기 순서를 정해 주세요"
+          : "다음 사람을 뽑아 주세요"}
       </p>
     );
   return (

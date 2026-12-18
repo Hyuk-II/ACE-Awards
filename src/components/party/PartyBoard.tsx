@@ -1,3 +1,5 @@
+"use client";
+
 // 주루마블 판 (9×6, 26칸. 디자인 캔버스 "주루마블 판 개선"). 글자와 간격은 판 폭에 비례(cqw)해서 폰에서도 같은 모양
 import { Black_Han_Sans } from "next/font/google";
 import Image from "next/image";
@@ -9,6 +11,7 @@ import {
   type CellColor,
 } from "@/lib/partyBoardCells";
 import type { PartyState, PartyTeam } from "@/lib/partyQueries";
+import { usePieceWalk } from "./usePieceWalk";
 
 // 한글 글리프는 subsets 목록에 없지만 Google CSS의 unicode-range 조각으로 함께 받아온다
 const display = Black_Han_Sans({ weight: "400", subsets: ["latin"], preload: false });
@@ -66,11 +69,11 @@ const SPARKLES: [number, number, number, number][] = [
   [610, 470, 5, 0.4],
 ];
 
-function Piece({ team, index }: { team: PartyTeam; index: number }) {
+function Piece({ team, index, big }: { team: PartyTeam; index: number; big: boolean }) {
   return (
     <span
       title={team.name}
-      className="flex aspect-square w-[2cqw] items-center justify-center rounded-full border-[0.16cqw] border-white text-[1cqw] font-bold leading-none text-white shadow"
+      className={`flex aspect-square w-[2cqw] items-center justify-center rounded-full border-[0.16cqw] border-white text-[1cqw] font-bold leading-none text-white shadow transition-transform duration-300 ${big ? "relative z-10 scale-[2.4] shadow-[0_0_1.2cqw_rgb(255_255_255/0.7)]" : ""}`}
       style={{ backgroundColor: TEAM_COLORS[index % TEAM_COLORS.length] }}
     >
       {team.name.slice(0, 1)}
@@ -79,7 +82,11 @@ function Piece({ team, index }: { team: PartyTeam; index: number }) {
 }
 
 export function PartyBoard({ state }: { state: PartyState }) {
-  const highlight = state.phase === "done" && state.lastEvent ? state.lastEvent.to : null;
+  const walk = usePieceWalk(state);
+  const highlight = !walk && state.phase === "done" && state.lastEvent ? state.lastEvent.to : null;
+  // 걷는 중인 말은 연출 칸에, 나머지는 실제 칸에
+  const cellOf = (t: PartyTeam) =>
+    walk?.groupId === t.groupId ? walk.cell : t.finishedRank === null ? t.position : null;
   const finished = state.teams
     .filter((t) => t.finishedRank !== null)
     .sort((a, b) => a.finishedRank! - b.finishedRank!);
@@ -99,7 +106,7 @@ export function PartyBoard({ state }: { state: PartyState }) {
           return (
             <div
               key={i}
-              className={`relative flex flex-col items-center justify-center gap-[0.3cqw] rounded-[0.82cqw] px-[0.66cqw] text-center font-bold leading-tight ${CELL_STYLE[cell.color]} ${CORNERS.has(i) ? "text-[1.64cqw]" : "text-[1.56cqw]"} ${highlight === i ? "z-[1] ring-[0.45cqw] ring-gilt-soft" : ""}`}
+              className={`relative flex flex-col items-center justify-center gap-[0.3cqw] rounded-[0.82cqw] px-[0.66cqw] text-center font-bold leading-tight ${CELL_STYLE[cell.color]} ${CORNERS.has(i) ? "text-[1.64cqw]" : "text-[1.56cqw]"} ${highlight === i ? "z-[1] ring-[0.45cqw] ring-gilt-soft" : ""} ${walk?.cell === i ? "z-[2]" : ""}`}
               style={{ gridRow: row + 1, gridColumn: col + 1 }}
             >
               {team !== null && (
@@ -118,8 +125,13 @@ export function PartyBoard({ state }: { state: PartyState }) {
               )}
               <div className="absolute inset-x-[0.4cqw] bottom-[0.6cqw] flex flex-wrap justify-center gap-[0.25cqw]">
                 {state.teams.map((t, ti) =>
-                  t.finishedRank === null && t.position === i ? (
-                    <Piece key={t.groupId} team={t} index={ti} />
+                  cellOf(t) === i ? (
+                    <Piece
+                      key={t.groupId}
+                      team={t}
+                      index={ti}
+                      big={walk?.groupId === t.groupId && walk.big}
+                    />
                   ) : null,
                 )}
               </div>
