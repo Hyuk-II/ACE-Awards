@@ -14,6 +14,8 @@ export function PartyPlayerScreen({ meId, initial }: { meId: number; initial: Pa
   const [state, reload] = usePartyState(initial);
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  // 누르면 서버가 정한 눈을 상태 새로 읽기를 기다리지 않고 바로 보여 준다
+  const [justRolled, setJustRolled] = useState<number | null>(null);
   const myTeam = state.teams.find((t) => t.members.some((m) => m.id === meId)) ?? null;
   const mine = state.current?.memberId === meId;
   const myTurn = state.status === "playing" && state.phase === "roll" && mine;
@@ -32,6 +34,7 @@ export function PartyPlayerScreen({ meId, initial }: { meId: number; initial: Pa
       setError(null);
       const r = await rollPartyDice();
       if (r.error) setError(r.error);
+      else if (r.roll) setJustRolled(r.roll);
       await reload();
     });
 
@@ -64,13 +67,13 @@ export function PartyPlayerScreen({ meId, initial }: { meId: number; initial: Pa
               aria-label="주사위 던지기"
               className="w-44 rounded-[18%] focus-visible:outline-4"
             >
-              <DiceFace value={null} rolling={pending} />
+              <DiceFace value={pending ? justRolled : null} />
             </button>
-            <p className="text-frost/80">{pending ? "굴리는 중" : "주사위를 누르세요"}</p>
+            <p className="text-frost/80">{pending ? "" : "주사위를 누르세요"}</p>
           </>
         ) : mine && state.phase === "done" && state.lastEvent ? (
           <>
-            <DiceFace key={state.turnNo} value={state.lastRoll} rolling className="w-40" />
+            <DiceFace value={state.lastRoll} className="w-40" />
             <p className="font-serif text-4xl font-extrabold text-paper">
               {eventHeadline(state.lastEvent)}
             </p>

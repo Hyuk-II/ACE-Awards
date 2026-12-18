@@ -193,28 +193,6 @@
   animation: certificate-reveal 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-/* 뒷풀이 주사위: 던질 때 흔들리며 굴러간다 */
-@keyframes dice-roll {
-  0% {
-    transform: rotate(0deg) scale(0.9);
-  }
-  25% {
-    transform: rotate(-200deg) scale(1.05);
-  }
-  50% {
-    transform: rotate(-380deg) scale(0.95);
-  }
-  75% {
-    transform: rotate(-520deg) scale(1.05);
-  }
-  100% {
-    transform: rotate(-720deg) scale(1);
-  }
-}
-.dice-roll {
-  animation: dice-roll 900ms cubic-bezier(0.3, 0.7, 0.3, 1) both;
-}
-
 /* 뒷풀이 화면에 내리는 눈 (PartySnowfall). 동작 줄이기 설정이면 눈을 숨긴다 */
 @keyframes snow-fall {
   from {
@@ -232,7 +210,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dice-roll,
   .stamp-in,
   .name-pop,
   .name-drop,

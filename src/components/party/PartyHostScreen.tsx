@@ -122,7 +122,7 @@ function TurnPanel({ state }: { state: PartyState }) {
       ) : (
         lastEvent && (
           <>
-            <DiceFace key={state.turnNo} value={lastRoll} rolling className="w-24" />
+            <DiceFace value={lastRoll} className="w-24" />
             <p className="font-serif text-3xl font-extrabold text-paper">
               {eventHeadline(lastEvent)}
             </p>
