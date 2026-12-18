@@ -1,6 +1,6 @@
 "use client";
 
-// 뒷풀이 참여자 폰 화면: 내 차례가 오면 주사위 던지기, 아니면 지금 차례와 우리 조 위치
+// 뒷풀이 참여자 폰 화면: 내 차례가 오면 주사위 던지기, 아니면 지금 차례와 우리 조 위치. 아래에 진행 화면과 같은 판
 import { useEffect, useRef, useState, useTransition } from "react";
 import { rollPartyDice } from "@/app/actions/partyActions";
 import { BOARD_CELLS, LAPS_TO_FINISH } from "@/lib/partyBoardCells";
@@ -8,6 +8,7 @@ import { eventDetail, eventHeadline } from "@/lib/partyEventText";
 import { nameWithoutGroupSuffix } from "@/lib/memberDisplayName";
 import type { PartyState } from "@/lib/partyQueries";
 import { DiceFace } from "./DiceFace";
+import { PartyBoard } from "./PartyBoard";
 import { usePartyState } from "./usePartyState";
 
 export function PartyPlayerScreen({ meId, initial }: { meId: number; initial: PartyState }) {
@@ -39,7 +40,7 @@ export function PartyPlayerScreen({ meId, initial }: { meId: number; initial: Pa
     });
 
   return (
-    <div className="mx-auto flex min-h-[80svh] max-w-md flex-col items-center px-5 py-8 text-center">
+    <div className="mx-auto flex min-h-[80svh] max-w-4xl flex-col items-center px-3 py-8 text-center">
       <p className="text-sm tracking-[0.3em] text-gilt-soft">뒷풀이</p>
       {myTeam && (
         <p className="mt-1 font-serif text-2xl font-extrabold text-paper">
@@ -52,7 +53,7 @@ export function PartyPlayerScreen({ meId, initial }: { meId: number; initial: Pa
         </p>
       )}
 
-      <div className="flex flex-1 flex-col items-center justify-center gap-6 py-10">
+      <div className="flex flex-col items-center justify-center gap-6 py-8">
         {state.status !== "playing" ? (
           <p className="font-serif text-xl text-frost/80">
             {state.status === "ended" ? "게임이 끝났습니다" : "게임 시작을 기다리는 중"}
@@ -103,6 +104,13 @@ export function PartyPlayerScreen({ meId, initial }: { meId: number; initial: Pa
             {error}
           </p>
         )}
+      </div>
+
+      {/* 판: 폰에서는 글자가 읽히도록 640px 폭으로 그리고 옆으로 밀어서 본다 */}
+      <div className="w-full overflow-x-auto pb-6">
+        <div className="mx-auto w-full min-w-[640px]">
+          <PartyBoard state={state} />
+        </div>
       </div>
     </div>
   );

@@ -38,7 +38,7 @@
 
 4순위 (구현됨, 2026-12-18): 뒷풀이 주루마블 (DECISIONS.md 2026-12-18 "뒷풀이 주루마블")
 - 첫 화면에서 18시부터 "시상식" 옆 "뒷풀이" → `/party` (로그인 필요, 안 했으면 `/login?next=party` 뒤 돌아옴)
-- 관리자(`is_admin`)는 판을 띄워 진행(`PartyHostScreen`): 새 게임, 던지기 순서 정하기(국 순서 무작위), 다음 사람 뽑기. 참여자는 폰 화면(`PartyPlayerScreen`)에서 자기 차례에만 주사위. 눈은 서버가 정한다(`partyActions.ts`). 화면은 1.5초마다 `/api/party/state`를 읽는다
+- 관리자(`is_admin`)는 판을 띄워 진행(`PartyHostScreen`): 새 게임, 던지기 순서 정하기(국 순서 무작위), 다음 사람 뽑기. 참여자는 폰 화면(`PartyPlayerScreen`)에서 자기 차례에만 주사위, 아래에 같은 판(폰에서는 640px 폭, 옆으로 밀어 봄). 눈은 서버가 정한다(`partyActions.ts`). 화면은 1.5초마다 `/api/party/state`를 읽는다
 - 조는 국 5개. 국방부 사람은 `npm run party:team`으로 다른 국에 넣는다. 판은 9×6 26칸 3바퀴(지옥문 없음, 그림은 `PartyBoard`), 칸 문구는 `src/lib/partyBoardCells.ts`, 이동 규칙은 `src/lib/partyMove.ts`(테스트 있음)
 
 남은 일: 날짜·수여자 문구 확인, 최종 수상 목록을 배포 DB에 import, 배포
