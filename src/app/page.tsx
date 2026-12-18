@@ -1,71 +1,30 @@
-import Image from "next/image";
-import Link from "next/link";
 import { Suspense } from "react";
+import { CeremonySky } from "@/components/ceremony/CeremonySky";
 import { listCeremonyGroups } from "@/lib/ceremonyQueries";
-import { CEREMONY_YEAR } from "@/lib/certificateText";
+import { isCeremonyRevealed, REVEAL_AT } from "@/lib/ceremonyRevealTime";
 
 // 시상식 첫 화면. 로그인 없이 보인다 (DECISIONS.md 2026-12-18).
-// "상장 보기"를 누르면 별 화면(/awards)에서 국 → 사람을 골라 상장을 본다.
+// 별이 ACE 로고로 모여 있고, 공개 시각이 지나면 "시상식 보기"가 나온다. 누르면 로고가 흩어져
+// 국 별 → 이름을 골라 상장을 보는 별 화면이 된다. 위 h-14는 별 화면 머리글 자리(data-sky-top)다.
 
 export default function CeremonyHomePage() {
   return (
-    <main className="min-h-dvh">
-      <section className="ceremony-stage relative flex min-h-[88svh] flex-col items-center justify-center px-6 pb-16 pt-20 text-center">
-        <div className="ceremony-floor absolute inset-0 -z-10" aria-hidden />
-        <Image
-          src="/ace-logo-mark.png"
-          alt="학생회 ACE 로고"
-          width={480}
-          height={372}
-          priority
-          className="h-auto w-24 drop-shadow-[0_0_30px_rgb(226_201_138/0.45)] md:w-32"
-        />
-        <p className="mt-8 mr-[-0.6em] font-serif text-sm tracking-[0.6em] text-gilt-soft md:text-base">
-          {CEREMONY_YEAR}
-        </p>
-        <h1 className="mt-3 font-serif font-extrabold leading-none text-gilt">
-          <span className="mr-[-0.18em] block text-6xl tracking-[0.18em] sm:text-7xl md:text-8xl">
-            ACE
-          </span>
-          <span className="mr-[-0.3em] mt-2 block text-2xl tracking-[0.3em] sm:text-3xl md:text-4xl">
-            AWARDS
-          </span>
-        </h1>
-        <p className="mt-8 font-serif text-lg tracking-[0.4em] mr-[-0.4em] text-paper md:text-xl">
-          시상식
-        </p>
-        <Suspense fallback={<p className="mt-4 h-6" />}>
-          <AwardCount />
-        </Suspense>
-        <Link
-          href="/awards"
-          className="mt-12 inline-flex min-h-11 items-center rounded-full border border-gilt/60 px-7 font-serif text-base font-extrabold tracking-[0.2em] text-gilt-soft transition hover:border-gilt hover:bg-gilt/10"
-        >
-          상장 보기
-        </Link>
-      </section>
-
-      <footer className="flex justify-center pb-6">
-        <Link
-          href="/login"
-          className="inline-flex min-h-11 items-center px-4 text-xs text-frost/40 underline-offset-4 hover:underline"
-        >
-          관리자
-        </Link>
-      </footer>
+    <main className="mx-auto max-w-5xl px-5 md:px-8">
+      <div data-sky-top aria-hidden className="h-14" />
+      <Suspense fallback={null}>
+        <Sky />
+      </Suspense>
     </main>
   );
 }
 
-async function AwardCount() {
+async function Sky() {
   const groups = await listCeremonyGroups();
-  const members = groups.flatMap((g) => g.members);
-  const awards = members.reduce((n, m) => n + m.awards.length, 0);
-  if (members.length === 0)
-    return <p className="mt-4 text-sm text-frost/60">수상자 발표 전입니다</p>;
-  return (
-    <p className="mt-4 text-sm text-frost/70">
-      수상자 {members.length}명 · 상 {awards}개
-    </p>
-  );
+  // DB를 읽은 뒤에 시각을 본다 (cacheComponents: 미리 그리는 단계에서 현재 시각을 읽지 않게)
+  const revealed = isCeremonyRevealed();
+  // 공개 전에는 상 내용을 브라우저에 보내지 않는다 (별과 이름만)
+  const shown = revealed
+    ? groups
+    : groups.map((g) => ({ ...g, members: g.members.map((m) => ({ ...m, awards: [] })) }));
+  return <CeremonySky groups={shown} intro={{ revealed, revealAt: REVEAL_AT.getTime() }} />;
 }

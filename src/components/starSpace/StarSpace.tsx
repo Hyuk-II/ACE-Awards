@@ -49,6 +49,8 @@ type Props = {
   /** 위에 겹쳐 그릴 것 (이름표) */
   children?: React.ReactNode;
   viewerId: number;
+  /** true면 별 전부가 ACE 로고로 모여 머문다 (시상식 첫 화면). false로 바뀌면 흩어져 별 공간이 된다 */
+  logoHold?: boolean;
 };
 
 const BELT_INDEX = 5;
@@ -75,6 +77,10 @@ const NAME_BLOCK_H = 64;
 /** 별자리 위에 남길 자리 (닫기 버튼) */
 const CLOSE_BTN_SPACE = 52;
 const LOGO_DEPTH = 9;
+/** 로고 이미지의 세로 ÷ 가로 (public/ace-logo-mark.png 480×372) */
+const LOGO_ASPECT = 372 / 480;
+/** 로고에 머무는 동안 화면 아래에 남기는 자리 (시상식 보기 버튼) */
+const LOGO_HOLD_BOTTOM_PX = 140;
 const MORPH_IN = 1.6;
 const MORPH_HOLD = 5;
 const MORPH_OUT = 1.6;
@@ -136,7 +142,15 @@ function buildOrbiters(counts: { gi: number; n: number }[]) {
   return { total, group, u, v, radius, speed, phase };
 }
 
-export function StarSpace({ groups, belt, selectedId, onSelect, children, viewerId }: Props) {
+export function StarSpace({
+  groups,
+  belt,
+  selectedId,
+  onSelect,
+  children,
+  viewerId,
+  logoHold = false,
+}: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const labelRefs = useRef(new Map<number, HTMLButtonElement>());
@@ -148,6 +162,8 @@ export function StarSpace({ groups, belt, selectedId, onSelect, children, viewer
   const highlightRef = useRef<((id: number | null) => void) | null>(null);
   const beltTapRef = useRef<(() => void) | null>(null);
   const originRef = useRef<((id: number) => BurstOrigin | null) | null>(null);
+  const logoHoldRef = useRef(logoHold);
+  const setLogoHoldRef = useRef<((on: boolean) => void) | null>(null);
   useEffect(() => {
     onSelectRef.current = onSelect;
   }, [onSelect]);
@@ -389,7 +405,8 @@ export function StarSpace({ groups, belt, selectedId, onSelect, children, viewer
     io.observe(wrap);
 
     let clock = 0;
-    let morphAt0 = -1;
+    /** 로고 곡선을 시작한 시계 시각. null이면 로고가 아니다 (당겨 쓰면 음수도 된다) */
+    let morphAt0: number | null = null;
 
     /** 별자리가 놓일 영역 (헤더와 닫기 버튼 아래) */
     const formTop = () => topInset + CLOSE_BTN_SPACE;
@@ -431,18 +448,29 @@ export function StarSpace({ groups, belt, selectedId, onSelect, children, viewer
     }
     beltTapRef.current = beltTap;
 
-    // ACE 로고: 헤더 로고를 누르면 별 전부가 헤더 아래 가운데로 모여 로고가 된다
+    // ACE 로고: 헤더 로고를 누르면 별 전부가 헤더 아래 가운데로 모여 로고가 된다 (이스터에그).
+    // 시상식 첫 화면은 logoHold로 로고에 머물게 하고, 풀면 흩어진다
     let logoLoading = false;
     function morphToLogo() {
-      if (reduceMotion || morphAt0 >= 0 || logoLoading || selectedRef.current !== null) return;
+      if (reduceMotion || logoHoldRef.current) return;
+      gatherLogo(true);
+    }
+    function gatherLogo(record: boolean) {
+      if (morphAt0 !== null || logoLoading || selectedRef.current !== null) return;
       logoLoading = true;
       const visH = 2 * LOGO_DEPTH * halfTan;
       const h = wrap.clientHeight;
-      const cyNdc = 1 - ((topInset + (h - topInset) / 2) / h) * 2;
+      // 시상식 첫 화면은 아래에 버튼 자리를 남긴다
+      const room = h - topInset - (record ? 0 : LOGO_HOLD_BOTTOM_PX);
+      const cyNdc = 1 - ((topInset + room / 2) / h) * 2;
       void loadAceLogoPoints(stars.count, {
         cx: 0,
         cy: cyNdc * LOGO_DEPTH * halfTan,
-        width: Math.min(visH * camera.aspect * 0.72, visH * 0.6),
+        width: Math.min(
+          visH * camera.aspect * 0.72,
+          visH * 0.6,
+          ((room * 0.85) / LOGO_ASPECT) * (visH / h),
+        ),
       }).then((pts) => {
         // 앞뒤로 조금 흩어 입체감
         for (let i = 0; i < stars.count; i++)
@@ -451,10 +479,29 @@ export function StarSpace({ groups, belt, selectedId, onSelect, children, viewer
         attr.copyArray(pts);
         attr.needsUpdate = true;
         logoLoading = false;
-        morphAt0 = clock;
-        void recordEasterEgg("ace_logo");
+        // 불러오는 사이에 풀렸으면 모이지 않는다
+        if (!record && !logoHoldRef.current) return;
+        morphAt0 = reduceMotion ? clock - MORPH_IN : clock;
+        if (record) void recordEasterEgg("ace_logo");
       });
     }
+    /** 로고에 머물기 켜고 끄기. 끄면 지금 모인 만큼에서 바로 흩어진다 */
+    function setLogoHold(on: boolean) {
+      if (on) {
+        gatherLogo(false);
+        return;
+      }
+      if (morphAt0 === null) return;
+      if (reduceMotion) {
+        morphAt0 = null;
+        starUniforms.uMorph.value = 0;
+        return;
+      }
+      const left = 1 - starUniforms.uMorph.value;
+      morphAt0 = clock - MORPH_IN - MORPH_HOLD - left * MORPH_OUT;
+    }
+    setLogoHoldRef.current = setLogoHold;
+    if (logoHoldRef.current) gatherLogo(false);
     window.addEventListener(LOGO_TAP_EVENT, morphToLogo);
 
     // 포인터: 움직이는 대로 카메라가 따라가고(시차), 짧게 누르면 국 별·초록 별을 고른다
@@ -464,7 +511,7 @@ export function StarSpace({ groups, belt, selectedId, onSelect, children, viewer
     let down: { x: number; y: number; t: number } | null = null;
     const pickVec = new THREE.Vector3();
     function pick(x: number, y: number, radius = PICK_RADIUS): number | null {
-      if (selectedRef.current !== null || morphAt0 >= 0) return null;
+      if (selectedRef.current !== null || morphAt0 !== null || logoHoldRef.current) return null;
       let best: number | null = null;
       let bestD = radius;
       for (const gi of anchorGi) {
@@ -530,7 +577,7 @@ export function StarSpace({ groups, belt, selectedId, onSelect, children, viewer
     const tmp = new THREE.Vector3();
     function placeLabels() {
       const sel = selectedRef.current;
-      const hidden = starUniforms.uMorph.value > 0.05 || sel !== null;
+      const hidden = starUniforms.uMorph.value > 0.05 || sel !== null || logoHoldRef.current;
       for (const g of all) {
         const el = labelRefs.current.get(g.id);
         if (!el) continue;
@@ -652,7 +699,8 @@ export function StarSpace({ groups, belt, selectedId, onSelect, children, viewer
     let frame = 0;
     let last = performance.now();
     function tick(now: number) {
-      const dt = Math.min((now - last) / 1000, 0.05);
+      // 첫 프레임의 now가 last보다 이를 수 있다: 시계가 거꾸로 가지 않게
+      const dt = Math.min(Math.max((now - last) / 1000, 0), 0.05);
       last = now;
       if (visible) {
         clock += dt;
@@ -679,6 +727,16 @@ export function StarSpace({ groups, belt, selectedId, onSelect, children, viewer
             closingLayers.splice(i, 1);
           }
         }
+        // 로고: 머무는 동안은 다 모인 순간에 시계를 멈춘다
+        if (morphAt0 !== null) {
+          if (logoHoldRef.current && clock - morphAt0 > MORPH_IN) morphAt0 = clock - MORPH_IN;
+          const t = clock - morphAt0;
+          starUniforms.uMorph.value = morphAt(t);
+          if (t > MORPH_IN + MORPH_HOLD + MORPH_OUT) {
+            morphAt0 = null;
+            starUniforms.uMorph.value = 0;
+          }
+        }
         const wantDim = highlighted === null ? 1 : 0.4;
         dim += (wantDim - dim) * Math.min(1, dt * (reduceMotion ? 60 : 4));
         starUniforms.uDim.value = dim;
@@ -697,14 +755,6 @@ export function StarSpace({ groups, belt, selectedId, onSelect, children, viewer
           }
           look.x += (pointer.x - look.x) * Math.min(1, dt * 2.5);
           look.y += (pointer.y - look.y) * Math.min(1, dt * 2.5);
-          if (morphAt0 >= 0) {
-            const t = clock - morphAt0;
-            starUniforms.uMorph.value = morphAt(t);
-            if (t > MORPH_IN + MORPH_HOLD + MORPH_OUT) {
-              morphAt0 = -1;
-              starUniforms.uMorph.value = 0;
-            }
-          }
           if (plane && planeAt >= 0 && planeRoute) {
             const t = clock - planeAt;
             if (plane.update(t)) plane.group.position.copy(planeRoute.at(t, planePos));
@@ -733,6 +783,7 @@ export function StarSpace({ groups, belt, selectedId, onSelect, children, viewer
       highlightRef.current = null;
       beltTapRef.current = null;
       originRef.current = null;
+      setLogoHoldRef.current = null;
       ro.disconnect();
       io.disconnect();
       window.removeEventListener(LOGO_TAP_EVENT, morphToLogo);
@@ -757,6 +808,11 @@ export function StarSpace({ groups, belt, selectedId, onSelect, children, viewer
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sceneKey]);
+
+  useEffect(() => {
+    logoHoldRef.current = logoHold;
+    setLogoHoldRef.current?.(logoHold);
+  }, [logoHold]);
 
   useEffect(() => {
     selectedRef.current = selectedId;

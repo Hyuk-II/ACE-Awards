@@ -20,6 +20,8 @@ type Props = {
   writingOpen: boolean;
   /** 있으면 이름을 누를 때 작성 화면 대신 이것을 부른다 (시상식 별 화면) */
   onPick?: (memberId: number) => void;
+  /** true면 별이 ACE 로고로 모여 머문다 (시상식 첫 화면) */
+  logoHold?: boolean;
 };
 
 export function RosterSky({
@@ -28,6 +30,7 @@ export function RosterSky({
   viewerId,
   writingOpen,
   onPick,
+  logoHold,
 }: Props) {
   // 별 순서와 이름표 순서를 맞춘다: 국장이 별자리 허브 자리에 오도록
   const groups = useMemo(
@@ -58,6 +61,7 @@ export function RosterSky({
       selectedId={opened?.id ?? null}
       onSelect={select}
       viewerId={viewerId}
+      logoHold={logoHold}
     >
       {opened && openedGroup && (
         <NameTagBurst

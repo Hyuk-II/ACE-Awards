@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { RosterSky } from "@/components/RosterSky";
 import type { CeremonyGroup } from "@/lib/ceremonyQueries";
@@ -10,10 +12,32 @@ import { AwardeeShowcase } from "./AwardeeShowcase";
 
 // 시상식 별 화면 (/awards): 예전 메인의 3차원 별 공간 그대로. 국 별을 누르면 별자리가 퍼지고,
 // 이름을 누르면 별 위에 그 사람의 상장이 겹쳐 뜬다. 닫으면 별자리로 돌아간다.
+// intro가 있으면 시상식 첫 화면(/): 별이 ACE 로고로 모여 있고, 공개 시각이 지나면 나오는
+// "시상식 보기"를 누르면 로고가 흩어져 같은 별 화면이 된다 (DECISIONS.md 2026-12-18).
 
 const NO_VIEWER = -1;
 
-export function CeremonySky({ groups }: { groups: CeremonyGroup[] }) {
+type Intro = {
+  /** 서버가 그릴 때 이미 공개 시각이 지났는지. 아니면 상 내용 없이 왔으므로 누를 때 다시 받는다 */
+  revealed: boolean;
+  /** 공개 시각 (ms). 화면을 띄워 둔 채 이 시각이 되면 버튼이 나온다 */
+  revealAt: number;
+};
+
+export function CeremonySky({ groups, intro }: { groups: CeremonyGroup[]; intro?: Intro }) {
+  const router = useRouter();
+  const [inLogo, setInLogo] = useState(intro !== undefined);
+  const [canEnter, setCanEnter] = useState(intro?.revealed ?? false);
+  useEffect(() => {
+    if (!intro || canEnter) return;
+    const id = setTimeout(() => setCanEnter(true), Math.max(0, intro.revealAt - Date.now()));
+    return () => clearTimeout(id);
+  }, [intro, canEnter]);
+  const enter = () => {
+    setInLogo(false);
+    if (!intro?.revealed) router.refresh();
+  };
+
   // 별 공간은 작성용 명단 모양(RosterGroup)을 받는다. 시상식에는 필수·작성 표시가 없다
   const sky = useMemo(() => {
     const asRoster = (g: CeremonyGroup): RosterGroup => ({
@@ -48,7 +72,34 @@ export function CeremonySky({ groups }: { groups: CeremonyGroup[] }) {
         viewerId={NO_VIEWER}
         writingOpen={false}
         onPick={setPickedId}
+        logoHold={inLogo}
       />
+      {intro && inLogo && (
+        <div className="fixed inset-x-0 bottom-0 z-10 flex flex-col items-center pb-2">
+          {canEnter && (
+            <button
+              type="button"
+              onClick={enter}
+              className="inline-flex min-h-11 items-center rounded-full border border-gilt/60 bg-black/40 px-7 font-serif text-base font-extrabold tracking-[0.2em] text-gilt-soft transition hover:border-gilt hover:bg-gilt/10"
+            >
+              시상식 보기
+            </button>
+          )}
+          <Link
+            href="/login"
+            className="mt-4 inline-flex min-h-11 items-center px-4 text-xs text-frost/40 underline-offset-4 hover:underline"
+          >
+            관리자
+          </Link>
+        </div>
+      )}
+      {intro && !inLogo && (
+        <header className="pointer-events-none fixed inset-x-0 top-0 z-10 flex h-14 items-center justify-center">
+          <h1 className="mr-[-0.25em] font-serif text-lg font-extrabold tracking-[0.25em] text-gilt">
+            상장 보기
+          </h1>
+        </header>
+      )}
       {picked && (
         <AwardeeOverlay
           key={picked.id}
