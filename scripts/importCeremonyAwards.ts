@@ -31,6 +31,7 @@ async function main() {
     reason text not null,
     sort_order int not null default 0)`;
   await sql`alter table ceremony_awards add column if not exists is_main boolean not null default true`;
+  await sql`alter table ceremony_awards add column if not exists reason_centered boolean not null default false`;
   await sql`alter table ceremony_awards enable row level security`;
   await sql.begin(async (tx) => {
     await tx`delete from ceremony_awards`;

@@ -65,6 +65,8 @@ create table if not exists ceremony_awards (
 create index if not exists ceremony_awards_member_idx on ceremony_awards (member_id);
 -- 메인 상만 상장으로 띄우고 나머지는 상 이름만 보여준다 (DECISIONS.md 2026-12-18)
 alter table ceremony_awards add column if not exists is_main boolean not null default true;
+-- 상장에서 이유를 가운데 정렬할 줄 (사용자가 사람별로 고름, DECISIONS.md 2026-12-18)
+alter table ceremony_awards add column if not exists reason_centered boolean not null default false;
 
 -- 단일 행 설정
 create table if not exists settings (

@@ -5,7 +5,14 @@ import { cache } from "react";
 import { sql } from "./db";
 
 /** isMain이면 상장으로 띄우고, 아니면 "함께 받은 상"에 이름만 보여준다 */
-export type CeremonyAward = { id: number; title: string; reason: string; isMain: boolean };
+export type CeremonyAward = {
+  id: number;
+  title: string;
+  reason: string;
+  isMain: boolean;
+  /** 상장에서 이유를 가운데 정렬한다 */
+  reasonCentered: boolean;
+};
 
 export type CeremonyMember = {
   id: number;
@@ -31,7 +38,8 @@ const listAwardedMembers = cache(async (): Promise<Row[]> => {
   return sql<Row[]>`
     select m.id, m.name, g.id as "groupId", g.name as "groupName", g.sort_order as "groupOrder",
            (g.leader_id = m.id) is true as "isLeader",
-           json_agg(json_build_object('id', a.id, 'title', a.award_title, 'reason', a.reason, 'isMain', a.is_main)
+           json_agg(json_build_object('id', a.id, 'title', a.award_title, 'reason', a.reason, 'isMain', a.is_main,
+                                     'reasonCentered', a.reason_centered)
                     order by a.is_main desc, a.sort_order, a.id) as awards
     from ceremony_awards a
     join members m on m.id = a.member_id

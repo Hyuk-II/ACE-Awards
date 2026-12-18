@@ -32,6 +32,7 @@ export function AwardeeShowcase({ member }: { member: CeremonyMember }) {
             number={certificateNumber(member.position, i, mains.length)}
             title={a.title}
             reason={a.reason}
+            centered={a.reasonCentered}
             groupLabel={groupLabel}
             name={name}
             delay={150 + i * 250}

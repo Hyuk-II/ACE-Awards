@@ -10,11 +10,21 @@ type Props = {
   reason: string;
   groupLabel: string;
   name: string;
+  /** 이유를 가운데 정렬한다 (기본은 왼쪽 정렬) */
+  centered?: boolean;
   /** 여러 장이 차례로 나타나도록 늦추는 시간(ms) */
   delay?: number;
 };
 
-export function AwardCertificate({ number, title, reason, groupLabel, name, delay = 0 }: Props) {
+export function AwardCertificate({
+  number,
+  title,
+  reason,
+  groupLabel,
+  name,
+  centered = false,
+  delay = 0,
+}: Props) {
   return (
     <article
       className="certificate certificate-reveal relative aspect-[1/1.414] w-full overflow-hidden"
@@ -64,7 +74,7 @@ export function AwardCertificate({ number, title, reason, groupLabel, name, dela
         {/* 짧은 이유는 남는 칸 가운데에, 긴 이유는 칸을 꽉 채운다 */}
         <div className="mt-[4cqw] flex min-h-0 flex-1 flex-col justify-center-safe overflow-hidden">
           <p
-            className="whitespace-pre-line leading-[1.8] [text-wrap:pretty]"
+            className={`whitespace-pre-line leading-[1.8] [text-wrap:pretty] ${centered ? "text-center" : ""}`}
             style={{ fontSize: `${reasonFontSize(reason)}cqw` }}
           >
             {reason}
