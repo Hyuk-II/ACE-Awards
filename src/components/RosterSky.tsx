@@ -18,9 +18,17 @@ type Props = {
   beltGroup: RosterGroup | null;
   viewerId: number;
   writingOpen: boolean;
+  /** 있으면 이름을 누를 때 작성 화면 대신 이것을 부른다 (시상식 별 화면) */
+  onPick?: (memberId: number) => void;
 };
 
-export function RosterSky({ groups: rawGroups, beltGroup: rawBelt, viewerId, writingOpen }: Props) {
+export function RosterSky({
+  groups: rawGroups,
+  beltGroup: rawBelt,
+  viewerId,
+  writingOpen,
+  onPick,
+}: Props) {
   // 별 순서와 이름표 순서를 맞춘다: 국장이 별자리 허브 자리에 오도록
   const groups = useMemo(
     () => rawGroups.map((g) => ({ ...g, members: groupConstellation(g, false).members })),
@@ -69,6 +77,7 @@ export function RosterSky({ groups: rawGroups, beltGroup: rawBelt, viewerId, wri
           viewerId={viewerId}
           writingOpen={writingOpen}
           onClose={close}
+          onPick={onPick}
           drops={opened.origin.drops}
         />
       )}

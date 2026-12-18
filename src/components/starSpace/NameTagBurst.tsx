@@ -23,6 +23,8 @@ type Props = {
   viewerId: number;
   writingOpen: boolean;
   onClose: () => void;
+  /** 있으면 이름을 누를 때 작성 화면 대신 이것을 부른다 (시상식: 상장 보기) */
+  onPick?: (memberId: number) => void;
   /** 비행기가 떨어뜨리는 자리·시각 (있으면 airdrop, 없으면 상자에서 튀어나옴) */
   drops?: { x: number; y: number; delayMs: number }[];
 };
@@ -43,12 +45,15 @@ export function NameTagBurst({
   viewerId,
   writingOpen,
   onClose,
+  onPick,
   drops,
 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    ref.current?.querySelector<HTMLElement>("a, [tabindex]")?.focus({ preventScroll: true });
+    ref.current
+      ?.querySelector<HTMLElement>("a, button, [tabindex]")
+      ?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -107,6 +112,19 @@ export function NameTagBurst({
             )}
           </span>
         );
+        if (onPick)
+          return (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => onPick(m.id)}
+              className={`${cls} hover:text-white`}
+              style={style}
+              aria-label={`${m.isLeader ? "국장 " : ""}${name} 상장 보기`}
+            >
+              {label}
+            </button>
+          );
         if (me || !writingOpen)
           return (
             <span key={m.id} className={cls} style={style}>

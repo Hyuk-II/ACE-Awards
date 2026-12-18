@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getClosingSummary, listGroupSummaries } from "@/lib/closingSummaryQueries";
+import { isCeremonyRevealed } from "@/lib/ceremonyRevealTime";
 import { skyGroupLabel } from "@/lib/skyGroupLabel";
 import { TREE_STAR_GROUP_NAME } from "@/lib/treeStarGroup";
 
@@ -42,8 +43,20 @@ async function Summary() {
       sub: `${s.requiredDone} / ${s.requiredTotal}건`,
     },
   ];
+  // DB를 읽은 뒤에 시각을 본다 (cacheComponents: 미리 그리는 단계에서 현재 시각을 읽지 않게)
+  const revealed = isCeremonyRevealed();
   return (
     <>
+      {revealed ? (
+        <Link
+          href="/"
+          className="mt-6 inline-flex min-h-11 items-center rounded-full border border-gilt/60 px-6 text-sm text-gilt-soft"
+        >
+          시상식 보기
+        </Link>
+      ) : (
+        <p className="mt-4 text-sm text-gilt-soft">시상식은 12월 18일 18시에 공개됩니다</p>
+      )}
       <dl className="mt-10 grid w-full grid-cols-2 gap-3">
         {stats.map((x) => (
           <div key={x.label} className="rounded-lg bg-dusk px-4 py-5">

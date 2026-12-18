@@ -2,9 +2,9 @@
 
 export const CEREMONY_YEAR = 2026;
 export const CERTIFICATE_DATE = "2026년 12월";
-export const CERTIFICATE_ISSUER = "학생회 ACE 회장단";
-/** 직인 안 글자 (두 줄) */
-export const SEAL_LINES = ["ACE", "회장단"] as const;
+export const CERTIFICATE_ISSUER = "첨단융합대학 학생회장";
+/** 수여자 직인 이미지 (사용자가 준 첨단융합대학 학생회 직인) */
+export const SEAL_IMAGE = "/ceremony-seal.png";
 
 /** "제 2026-07 호". 한 사람이 여러 상을 받으면 "제 2026-07-2 호" */
 export function certificateNumber(position: number, awardIndex: number, awardCount: number) {

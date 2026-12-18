@@ -1,6 +1,7 @@
 // 상장 한 장. A4 세로 비율(1:1.414)이고, 글자 크기는 상장 폭에 비례(cqw)해서 폰에서도 같은 모양으로 줄어든다.
 // 작성자는 넣지 않는다 (익명성).
 import { CERTIFICATE_DATE, CERTIFICATE_ISSUER, reasonFontSize } from "@/lib/certificateText";
+import Image from "next/image";
 import { CertificateSeal } from "./CertificateSeal";
 
 type Props = {
@@ -19,6 +20,15 @@ export function AwardCertificate({ number, title, reason, groupLabel, name, dela
       className="certificate certificate-reveal relative aspect-[1/1.414] w-full overflow-hidden"
       style={{ animationDelay: `${delay}ms` }}
     >
+      {/* 바탕 무늬: 가운데 옅은 ACE 로고 */}
+      <Image
+        src="/ace-logo-mark.png"
+        alt=""
+        aria-hidden
+        width={480}
+        height={372}
+        className="pointer-events-none absolute left-1/2 top-[52%] w-[62cqw] -translate-x-1/2 -translate-y-1/2 opacity-[0.08]"
+      />
       {/* 금박 테두리: 굵은 선 + 안쪽 가는 선 + 네 귀 장식 */}
       <div aria-hidden className="absolute inset-[3.2cqw] border-[0.7cqw] border-gilt" />
       <div aria-hidden className="absolute inset-[5cqw] border-[0.18cqw] border-gilt/80" />
@@ -54,7 +64,7 @@ export function AwardCertificate({ number, title, reason, groupLabel, name, dela
         {/* 짧은 이유는 남는 칸 가운데에, 긴 이유는 칸을 꽉 채운다 */}
         <div className="mt-[4cqw] flex min-h-0 flex-1 flex-col justify-center-safe overflow-hidden">
           <p
-            className="whitespace-pre-line leading-[1.8] [text-align:justify]"
+            className="whitespace-pre-line leading-[1.8] [text-wrap:pretty]"
             style={{ fontSize: `${reasonFontSize(reason)}cqw` }}
           >
             {reason}
@@ -65,9 +75,9 @@ export function AwardCertificate({ number, title, reason, groupLabel, name, dela
 
         {/* 직인은 수여자 이름 끝 글자에 조금 걸치게 찍는다 */}
         <div className="mt-[2.5cqw] flex items-center justify-center">
-          <p className="text-[5cqw] font-extrabold tracking-[0.18em]">{CERTIFICATE_ISSUER}</p>
+          <p className="text-[5cqw] font-extrabold tracking-[0.12em]">{CERTIFICATE_ISSUER}</p>
           <CertificateSeal
-            className="stamp-in -my-[2cqw] -ml-[1cqw] size-[12cqw] shrink-0"
+            className="-my-[2.5cqw] ml-[1cqw] size-[13cqw] shrink-0"
             delay={delay + 650}
           />
         </div>

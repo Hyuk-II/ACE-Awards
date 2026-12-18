@@ -9,21 +9,27 @@ export type CeremonyAward = { id: number; title: string; reason: string; isMain:
 
 export type CeremonyMember = {
   id: number;
+  /** 시상식 순서 (1부터). 상장 번호에 쓴다 */
+  position: number;
   name: string;
   groupName: string;
   isLeader: boolean;
   awards: CeremonyAward[];
 };
 
-export type CeremonyGroup = { name: string; members: CeremonyMember[] };
+export type CeremonyGroup = { id: number; name: string; members: CeremonyMember[] };
 
-type Row = Omit<CeremonyMember, "awards"> & { awards: CeremonyAward[] | null; groupOrder: number };
+type Row = Omit<CeremonyMember, "awards" | "position"> & {
+  awards: CeremonyAward[] | null;
+  groupId: number;
+  groupOrder: number;
+};
 
 // 수상자 순서: 국 순서 → 국장 먼저 → 이름. 시상식에서 이 순서로 "다음 수상자"를 넘긴다
 // 첫 화면은 수상자 수와 목록에서 두 번 읽으므로 한 요청 안에서는 한 번만 조회한다
 const listAwardedMembers = cache(async (): Promise<Row[]> => {
   return sql<Row[]>`
-    select m.id, m.name, g.name as "groupName", g.sort_order as "groupOrder",
+    select m.id, m.name, g.id as "groupId", g.name as "groupName", g.sort_order as "groupOrder",
            (g.leader_id = m.id) is true as "isLeader",
            json_agg(json_build_object('id', a.id, 'title', a.award_title, 'reason', a.reason, 'isMain', a.is_main)
                     order by a.is_main desc, a.sort_order, a.id) as awards
@@ -34,21 +40,23 @@ const listAwardedMembers = cache(async (): Promise<Row[]> => {
     order by g.sort_order, g.id, (g.leader_id = m.id) is true desc, m.name`;
 });
 
+const toMember = (r: Row, i: number): CeremonyMember => ({
+  id: r.id,
+  position: i + 1,
+  name: r.name,
+  groupName: r.groupName,
+  isLeader: r.isLeader,
+  awards: r.awards ?? [],
+});
+
 export async function listCeremonyGroups(): Promise<CeremonyGroup[]> {
   const rows = await listAwardedMembers();
   const groups: CeremonyGroup[] = [];
-  for (const r of rows) {
-    const member = {
-      id: r.id,
-      name: r.name,
-      groupName: r.groupName,
-      isLeader: r.isLeader,
-      awards: r.awards ?? [],
-    };
+  rows.forEach((r, i) => {
     const last = groups.at(-1);
-    if (last?.name === r.groupName) last.members.push(member);
-    else groups.push({ name: r.groupName, members: [member] });
-  }
+    if (last?.id === r.groupId) last.members.push(toMember(r, i));
+    else groups.push({ id: r.groupId, name: r.groupName, members: [toMember(r, i)] });
+  });
   return groups;
 }
 
@@ -58,18 +66,10 @@ export async function getCeremonyMember(id: number) {
   const i = rows.findIndex((r) => r.id === id);
   if (i < 0) return null;
   const pick = (r: Row | undefined) => (r ? { id: r.id, name: r.name } : null);
-  const r = rows[i];
   return {
-    member: {
-      id: r.id,
-      name: r.name,
-      groupName: r.groupName,
-      isLeader: r.isLeader,
-      awards: r.awards ?? [],
-    },
+    member: toMember(rows[i], i),
     prev: pick(rows[i - 1]),
     next: pick(rows[i + 1]),
-    position: i + 1,
     total: rows.length,
   };
 }

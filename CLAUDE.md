@@ -30,8 +30,10 @@
 
 3순위 (구현됨, 2026-12-18): 시상식 화면 (DECISIONS.md 2026-12-18)
 - 작성은 2026-12-17 00:00에 마감 (`src/lib/closingTime.ts`). 마감 후 참여자 화면(`/members`, `/me`, `/write`, `/password`)은 `/`로 보낸다 (`src/proxy.ts`). 집계 숫자는 `/results`
-- `/` (로그인 없이 공개): 금색 조명 무대 첫 화면 + 국별 수상자 카드(이름, 국장, 상 이름). 로그인은 `/login`으로 옮김
-- `/awards/[id]`: 그 사람의 상장(`src/components/ceremony/AwardCertificate.tsx`, A4 세로 비율, 글자는 상장 폭 비례 cqw)과 이전·다음 수상자. 날짜·수여자·직인 글자는 `src/lib/certificateText.ts`
+- 공개 시각 2026-12-18 18:00 (`src/lib/ceremonyRevealTime.ts`). 그 전에는 `/`, `/awards...`도 `/results`로 보낸다
+- `/` (로그인 없이 공개): 금색 조명 무대 첫 화면 + "상장 보기". 로그인은 `/login`으로 옮김
+- `/awards`: 예전 메인의 3차원 별 공간(`CeremonySky`, `RosterSky`의 `onPick`). 국 별 → 이름을 누르면 상장 창이 겹쳐 뜬다(`AwardeeShowcase`). 함께 받은 상은 누르면 이름과 이유만(`OtherAwardList`)
+- `/awards/[id]`: 주소로 바로 여는 상장 화면. 상장은 `src/components/ceremony/AwardCertificate.tsx`(A4 세로 비율, 글자는 상장 폭 비례 cqw, 가운데 옅은 ACE 로고). 날짜·수여자(첨단융합대학 학생회장)·직인 이미지(`public/ceremony-seal.png`)는 `src/lib/certificateText.ts`
 - 수상 목록은 `ceremony_awards` 표. `npm run awards:import -- <CSV>`로 통째로 바꾼다 (열: 받는 사람, 그룹, 상 이름, 이유, 메인[선택: O면 상장, 아니면 상 이름만]). 조회는 `src/lib/ceremonyQueries.ts`. 실명 목록 파일은 저장소에 넣지 않는다
 
 남은 일: 날짜·수여자 문구 확인, 최종 수상 목록을 배포 DB에 import, 배포
@@ -77,7 +79,7 @@ npm run awards:import -- <CSV 파일>                 # 시상식 수상 목록�
 
 - 세션(cookies)이나 searchParams를 읽는 컴포넌트는 `<Suspense>` 안에 둔다. 밖에서 읽으면 `cacheComponents` 때문에 빌드 오류가 난다.
 - 익명성: 참여자 화면의 조회 함수(`src/lib/participantQueries.ts`)는 "내가 쓴 것"과 "나에게 배정된 것"만 돌려준다. 남이 나에게 쓴 문구를 돌려주는 함수를 만들지 않는다. 작성자는 관리자 CSV(`/admin/export`)에만 넣는다. 관리자 화면에는 띄우지 않는다 (DECISIONS.md 2026-12-05, 개요 문서 7번을 바꿈).
-- 디자인 토큰은 `src/app/globals.css`의 `@theme`에 있다 (night·dusk·dusk-line·paper·frost, 금박 gilt, 직인 seal). 배경은 사이트 전체 검은색. 밝은 카드 면은 `.award-card` 클래스. 움직이는 것은 메인 별 공간(동작 줄이기 설정이면 멈춤), 별 자리에 나타나는 이름표(`.name-pop`), 수송기에서 떨어지는 이름표(`.name-drop`), 저장 직후·상장의 직인(`.stamp-in`), 상장이 나타나는 동작(`.certificate-reveal`)뿐이다. 시상식 조명은 `.ceremony-stage`(움직이지 않음). 학생회 로고는 `public/ace-logo-mark.png`(금색 기호). 참여자 화면에는 설명 문장을 두지 않는다. `/members`의 헤더·안내문은 별 공간 위에 놓이도록 `relative z-10`, 국 별은 `data-sky-top` 표시 아래에 놓인다.
+- 디자인 토큰은 `src/app/globals.css`의 `@theme`에 있다 (night·dusk·dusk-line·paper·frost, 금박 gilt, 직인 seal). 배경은 사이트 전체 검은색. 밝은 카드 면은 `.award-card` 클래스. 움직이는 것은 메인 별 공간(동작 줄이기 설정이면 멈춤), 별 자리에 나타나는 이름표(`.name-pop`), 수송기에서 떨어지는 이름표(`.name-drop`), 저장 직후 직인(`.stamp-in`), 상장 직인(`.seal-press`), 상장이 나타나는 동작(`.certificate-reveal`)뿐이다. 시상식 조명은 `.ceremony-stage`(움직이지 않음). 학생회 로고는 `public/ace-logo-mark.png`(금색 기호). 참여자 화면에는 설명 문장을 두지 않는다. `/members`의 헤더·안내문은 별 공간 위에 놓이도록 `relative z-10`, 국 별은 `data-sky-top` 표시 아래에 놓인다.
 - 상장은 화면에만 띄운다 (`/awards/[id]`, DECISIONS.md 2026-12-18). 인쇄용 파일은 만들지 않는다. 작성 폼은 상장 양식으로 꾸미지 않는다 (DECISIONS.md 2026-11-26).
 - 시상식 화면은 로그인 없이 보이므로 `ceremony_awards`와 시상식 조회에 작성자를 넣지 않는다.
 - 화면은 폰(320px)부터 모니터(1920px)까지 모두 지원한다. 1024px(`lg`) 이상에서는 로그인과 내 상장 화면이 두 칸이 된다. 화면을 바꾸면 320, 390, 768, 1024, 1440 폭에서 가로 스크롤, 잘린 글자, 40px 미만 터치 영역이 없는지 확인한다.
