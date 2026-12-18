@@ -3,7 +3,7 @@
 export const REVEAL_AT = new Date("2026-12-18T18:00:00+09:00");
 
 // "open": 시각과 상관없이 공개, "scheduled": REVEAL_AT부터 공개, "paused": 시각이 지나도 공개하지 않음
-export const REVEAL_MODE: "open" | "scheduled" | "paused" = "open";
+export const REVEAL_MODE: "open" | "scheduled" | "paused" = "scheduled";
 
 export function isCeremonyRevealed(now = Date.now()) {
   if (REVEAL_MODE === "open") return true;
